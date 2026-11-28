@@ -6,6 +6,7 @@ Uses unittest.TestCase assertions so checks remain active under python -O.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -16,7 +17,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import check_color_engine       # noqa: E402
 import k3ii_color_engine        # noqa: E402
-import make_k3ii_profile        # noqa: E402
+
+HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 
 
 class TestK3IIColorEngine(unittest.TestCase):
@@ -59,7 +61,10 @@ class TestK3IIColorEngine(unittest.TestCase):
         self.assertTrue(all(a <= b for a, b in zip(nat, nat[1:])))
         self.assertEqual(len(self.engine.expand_gamma(nat)), 1280)
 
+    @unittest.skipUnless(HAS_NUMPY, "numpy optional for DCP look-table self-test")
     def test_dcp_self_test(self) -> None:
+        import make_k3ii_profile  # noqa: E402
+
         result = make_k3ii_profile._self_test()
         self.assertEqual(result["status"], "passed")
         self.assertGreater(result["self_test"]["dcp_bytes"], 100)

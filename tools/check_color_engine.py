@@ -23,8 +23,13 @@ from tempfile import NamedTemporaryFile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import k3ii_color_engine as engine_module  # noqa: E402
-import k3ii_tuning_emulator as emulator   # noqa: E402
 
+DECODED_SHA256 = "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc"
+MODES = {
+    "natural": 0, "bright": 1, "portrait": 2, "landscape": 3, "vibrant": 4,
+    "muted": 5, "reversal-film": 6, "bleach-bypass": 7, "radiant": 8,
+    "cross-processing": 9, "monochrome": 10,
+}
 TONE = ("key", "contrast", "highlight", "shadow")
 UNSUPPORTED = {"cross-processing"}
 
@@ -58,12 +63,12 @@ def survey(decoded: Path | None, full: bool = False) -> dict:
     engine = engine_module.Engine.load()
     record: dict = {
         "schema_version": 1,
-        "decoded_sha256": emulator.DECODED_SHA256,
+        "decoded_sha256": DECODED_SHA256,
         "scope": "SHA-256 of K-3 II CC0, YC, 256-point gamma curves, and 1280-point expanded gamma curves.",
         "modes": {},
     }
     jobs, expected = [], []
-    for mode, number in emulator.MODES.items():
+    for mode, number in MODES.items():
         if mode in UNSUPPORTED:
             continue
         digest = hashlib.sha256()
@@ -88,6 +93,8 @@ def survey(decoded: Path | None, full: bool = False) -> dict:
     record["all_tone_settings_natural"] = {"curves": len(tone_jobs), "sha256": tone_digest.hexdigest()}
 
     if decoded is not None:
+        import k3ii_tuning_emulator as emulator  # noqa: E402
+
         raw = emulator.load_decoded(decoded)
         tuning = emulator.StillTuning(raw)
         mismatches = 0
@@ -97,7 +104,7 @@ def survey(decoded: Path | None, full: bool = False) -> dict:
         checked = len(jobs)
         if full:
             for case, want in zip(tone_jobs, tone_expected):
-                out = tuning.make(emulator.MODES["natural"], **case)
+                out = tuning.make(MODES["natural"], **case)
                 got = struct.pack("<256H1280H", *out.gamma, *out.gamma_expanded)
                 if got != want:
                     mismatches += 1
