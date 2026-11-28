@@ -17,7 +17,7 @@
 | 질문 | 알아낸 것 | 아직 모르는 것 |
 |---|---|---|
 | 펌웨어를 고쳐서 다시 만들 수 있는가 | 난독화를 풀었다 다시 걸면 배포본과 바이트까지 같음. 톤 보간 함수를 C로 다시 짜서 원본 호출 코드와 대조 | 카메라가 수정본을 받아들이는지, 부팅하는지 |
-| 카메라의 색은 어떻게 만들어지는가 | RAW에서 JPEG·SD 저장까지의 처리 단계, 톤·화이트밸런스·색 행렬 설정 | 실제 픽셀 처리 결과 |
+| 카메라의 색은 어떻게 만들어지는가 | RAW에서 JPEG·SD 저장까지의 처리 단계, Custom Image 11종 색 행렬·감마·CSY·조색 표 추출 및 순수 Python 엔진·DCP 생성(10개 단일 곡선 모드·8,361개 조합 불일치 0건) | 실제 픽셀 처리 결과 및 펌웨어 1.12 카메라 실사 JPEG 대비 ΔE<sub>00</sub> 실측 |
 | AF 동작을 바꿀 수 있는가 | 렌즈 능력에 따른 구동 방식 분기, AF 요청 계산과 구동 준비 | 실제 모터 이동과 초점 정확도 |
 | K-3 Mark III의 화면을 옮길 수 있는가 | 색공간·RAW 형식 메뉴의 선택·확정·취소와 설정 저장 | 실제 버튼 입력에서 LCD까지 |
 
@@ -25,7 +25,7 @@
 
 ## 문서 안내
 
-**새 조사:** [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. ISO 1600부터의 공개 NR 감지 근거와 LNR 제어 후보, 후속 과제를 정리했습니다. 설치용 NR 패치가 아니라 수정 가능성을 살핀 연구입니다.
+**새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
 

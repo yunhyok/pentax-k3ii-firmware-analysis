@@ -1,0 +1,56 @@
+{
+  "all_tone_settings_natural": {
+    "curves": 6561,
+    "sha256": "ab9a50b102d056ad802c2ca1a0a7a73214526e57931aee1733d9ee299c4fbeba"
+  },
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "emulator_comparison": {
+    "all_tone_settings_included": true,
+    "cases": 8361,
+    "mismatches": 0
+  },
+  "modes": {
+    "bleach-bypass": {
+      "cases": 180,
+      "sha256": "bd638d6b44527872f2228e3dbf3a83ee0444de98569a3ed88a6ad303bb777811"
+    },
+    "bright": {
+      "cases": 180,
+      "sha256": "c44d502ef585d0631802be4ed12f25a7b46985fa7fb3be913cf684fd6f71a8ef"
+    },
+    "landscape": {
+      "cases": 180,
+      "sha256": "50f60365431ff4018ee31a2eceff5f2967f77496b2050b7ae9c5498bfc02cd69"
+    },
+    "monochrome": {
+      "cases": 180,
+      "sha256": "9c6cabf7c563ec8d648ed9757d71a2b3f72067764c8064b263cb274820a3ae61"
+    },
+    "muted": {
+      "cases": 180,
+      "sha256": "83bc28f485e31ab3ee360a14c801da1c831ae9d803e3d50cf271bd19ed1f0768"
+    },
+    "natural": {
+      "cases": 180,
+      "sha256": "236d77446b3c68bbd23c736b0d05b82c4e6ad1a7bada360c2417660cb495e837"
+    },
+    "portrait": {
+      "cases": 180,
+      "sha256": "c7e5ad48825e6862bd96de3c5de9f79db9027f223e61f999e42b69e4b5e4bfaf"
+    },
+    "radiant": {
+      "cases": 180,
+      "sha256": "3336a7c9770d85fe5539bd4f02dbe8d9545b05217db1f110e35ccc10925597fc"
+    },
+    "reversal-film": {
+      "cases": 180,
+      "sha256": "bea1fbbcd4970110b55b71a59bde9fb0f0f3f67830c35d62b8e9d840cd6b0d3d"
+    },
+    "vibrant": {
+      "cases": 180,
+      "sha256": "13e9103a5560fc4a04450d5042a6aa595a562caaa86fe0c7b1bf3bcd72bc17b6"
+    }
+  },
+  "schema_version": 1,
+  "scope": "SHA-256 of K-3 II CC0, YC, 256-point gamma curves, and 1280-point expanded gamma curves."
+}

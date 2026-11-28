@@ -2,7 +2,7 @@
   "model": "PENTAX K-3 II",
   "firmware_version": "1.12",
   "baseline_commit": "66c85ea53f52b6e9489d742b5bd63e50e543055e",
-  "updated_at": "2026-11-08T19:10:22+09:00",
+  "updated_at": "2026-11-29T01:00:00+09:00",
   "goals": [
     {
       "id": "firmware_rebuild",
@@ -63,21 +63,30 @@
     },
     {
       "id": "camera_color_to_lightroom",
-      "status": "original_color_paths_verified; profile_inventory_and_independent_DCP_bridge_owned_by_cross_model_coordinator",
+      "status": "original_color_tables_extracted_and_engine_verified_0_mismatches; standalone_DCP_generator_ready; measured_1.12_RAW_JPEG_deltaE_unverified",
       "evidence": [
         "analysis/pipeline-analysis.html",
+        "analysis/firmware-color-pipeline.html",
+        "analysis/k3ii-color-tables.json",
+        "analysis/k3ii-color-engine-checks.json",
+        "tools/k3ii_tuning_emulator.py",
+        "tools/export_color_tables.py",
+        "tools/k3ii_color_engine.py",
+        "tools/check_color_engine.py",
+        "tools/make_k3ii_profile.py",
+        "tests/test_color_engine.py",
         "analysis/tone-numeric.json",
         "analysis/isp-numeric.json",
         "analysis/selector-path.json"
       ],
       "gaps": [
-        "No measured K-3 II RAW/JPEG pairs or Lightroom pixel comparison.",
-        "Camera ISP curves and matrices are not directly interchangeable with DCP profile stages.",
-        "Firmware LUT redistribution and a portable profile calibration have not been established."
+        "No measured K-3 II firmware 1.12 RAW/JPEG pairs or Lightroom ΔE00 pixel comparison (only #1376 v1.10 ColorMatrix1/2 check).",
+        "Cross Processing (per-channel RGB curves) and Monochrome warm/cool filters are excluded from single-curve DCP export.",
+        "Physical camera hardware pixel execution remains outside offline emulation."
       ],
       "next_actions": [
-        "Use the cross-model coordinator profile inventory and bridge validation; avoid duplicate Adobe scanning.",
-        "Preserve the distinction between a firmware-1.10 CC0 reference DNG and validation of this firmware 1.12 color rendering."
+        "Integrate analysis/k3ii-color-tables.json into Firmware Color Studio (MIT clean-room port).",
+        "Validate K-3 II v1.12 camera RAW/JPEG pairs against the generated DCP in Lightroom if sample captures become available."
       ]
     },
     {
