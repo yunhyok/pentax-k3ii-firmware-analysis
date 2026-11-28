@@ -63,12 +63,13 @@
     },
     {
       "id": "camera_color_to_lightroom",
-      "status": "original_color_tables_extracted_and_engine_verified_0_mismatches; standalone_DCP_generator_ready; measured_1.12_RAW_JPEG_deltaE_unverified",
+      "status": "original_color_tables_extracted_and_engine_verified_0_mismatches; standalone_DCP_generator_ready; v1.12_colorchecker_offline_and_lightroom_verified",
       "evidence": [
         "analysis/pipeline-analysis.html",
         "analysis/firmware-color-pipeline.html",
         "analysis/k3ii-color-tables.json",
         "analysis/k3ii-color-engine-checks.json",
+        "analysis/k3ii-color-validation.json",
         "tools/k3ii_tuning_emulator.py",
         "tools/export_color_tables.py",
         "tools/k3ii_color_engine.py",
@@ -80,13 +81,13 @@
         "analysis/selector-path.json"
       ],
       "gaps": [
-        "No measured K-3 II firmware 1.12 RAW/JPEG pairs or Lightroom ΔE00 pixel comparison (only #1376 v1.10 ColorMatrix1/2 check).",
+        "Lightroom Classic 16.0.1 and offline v1.12 RAW/JPEG validation covers a single daylight Natural ColorChecker capture (ISO 100, all settings 0); other 9 single-curve modes and multiple illuminants remain unmeasured.",
         "Cross Processing (per-channel RGB curves) and Monochrome warm/cool filters are excluded from single-curve DCP export.",
         "Physical camera hardware pixel execution remains outside offline emulation."
       ],
       "next_actions": [
-        "Integrate analysis/k3ii-color-tables.json into Firmware Color Studio (MIT clean-room port).",
-        "Validate K-3 II v1.12 camera RAW/JPEG pairs against the generated DCP in Lightroom if sample captures become available."
+        "Extend Firmware Color Studio and K-3 III cross-camera comparison with the v1.12 ColorChecker Lightroom measurements.",
+        "Validate additional K-3 II Custom Images and illuminants in Lightroom if more capture pairs become available."
       ]
     },
     {

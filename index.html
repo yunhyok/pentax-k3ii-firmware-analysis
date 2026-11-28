@@ -47,10 +47,10 @@
 <li class="card goal">
 <span class="tag">목표 2</span>
 <h3><a href="analysis/guide-pipeline.html">카메라의 색은 어떻게 만들어지는가</a></h3>
-<p class="state">처리 경로·수치 표·순수 Python 엔진 검증</p>
+<p class="state">펌웨어 1.12 실사 DNG 오프라인·Lightroom 실측 검증</p>
 <dl>
-<dt>알아낸 것</dt><dd>RAW에서 JPEG까지 가는 처리 단계와 Custom Image 11종의 <code>CC0</code>·<code>YC</code>·감마·<code>CSY</code>·조색 수치를 펌웨어 실행으로 확인했습니다. 10개 단일 곡선 모드(Natural 6,561종 톤 조합 포함)를 순수 Python 엔진과 독립 DCP 생성기로 재현했습니다.</dd>
-<dt>아직 모르는 것</dt><dd>실제 픽셀이 처리되는 순서와 결과. 펌웨어 1.12 카메라 실사 RAW·JPEG 쌍의 ΔE<sub>00</sub> 실측 비교와 <code>Cross Processing</code> 개별 곡선 DCP는 아직 수행하지 않았습니다.</dd>
+<dt>알아낸 것</dt><dd>RAW에서 JPEG까지 가는 처리 단계와 Custom Image 11종의 <code>CC0</code>·<code>YC</code>·감마·<code>CSY</code>·조색 수치를 펌웨어 실행으로 확인했습니다. 10개 단일 곡선 모드(Natural 6,561종 톤 조합 포함)를 순수 Python 엔진과 독립 DCP 생성기로 재현했습니다. 펌웨어 1.12 실사 ColorChecker DNG(Natural) 비교에서 오프라인 모델·DCP는 카메라 JPEG와 24패치 ΔE<sub>00</sub> <strong>0.43·0.44</strong>(ΔE76 0.61), 16×16 평탄 블록 <strong>0.44</strong>로 일치했고, 실제 Lightroom Classic 16.0.1 출력은 24패치 ΔE<sub>00</sub> <strong>1.99</strong>(Adobe Camera Natural 1.79, Adobe Standard 3.12, 기존 합성 톤 2.59)입니다.</dd>
+<dt>아직 모르는 것</dt><dd>실제 픽셀이 하드웨어 회로 내부에서 처리되는 순서. Lightroom 실측은 Natural 단일 주광(ISO 100) 장면에 한정되며, <code>Cross Processing</code> 개별 곡선 DCP는 아직 수행하지 않았습니다.</dd>
 </dl>
 </li>
 <li class="card goal">

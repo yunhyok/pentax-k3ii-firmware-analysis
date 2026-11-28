@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#pipeline">색 처리 파이프라인 구조</a></li><li><a href="#modes">Custom Image 11종과 기본 설정</a></li><li><a href="#math">K-3 II 고유의 고정소수점 차이</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#pipeline">색 처리 파이프라인 구조</a></li><li><a href="#modes">Custom Image 11종과 기본 설정</a></li><li><a href="#math">K-3 II 고유의 고정소수점 차이</a></li><li><a href="#validation">펌웨어 1.12 실사 DNG · Lightroom Classic 16.0.1 검증</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -30,17 +30,18 @@
 <li>K-3 II 펌웨어 1.12의 C++ 정적 생성자와 <code>0x024C2598</code>(<code>CC0</code>)·<code>0x024C255C</code>(<code>YC</code>)·<code>0x024DDAB8</code>(톤 곡선 생산자)·<code>0x024DC910</code>(NEON 1,280점 확장)을 Unicorn Cortex-A9 VM에서 실행해 수치 표를 추출했습니다.</li>
 <li>단일 곡선을 쓰는 Custom Image 10종(Natural~Monochrome, Reversal Film 포함)과 슬라이더 조합·sRGB/AdobeRGB·Natural 6,561종 전체 톤 조합까지 <strong>불일치 0건</strong>으로 순수 Python 엔진(<code>tools/k3ii_color_engine.py</code>)을 대조했습니다.</li>
 <li>K-3 II의 AdobeRGB 경로는 <code>CC0</code>에 <code>sRGB → AdobeRGB</code> 행렬(<code>0x02A2C6AE</code>)을 곱하고 토닝 오프셋(<code>YCOF</code>)을 회전하는 구조이며, K-3 Mark III와 달리 감마 곡선 자체를 별도 지수로 다시 인코딩하지는 않습니다.</li>
-<li>추출한 수치 표만으로 동작하는 <code>tools/make_k3ii_profile.py</code>를 추가해 <code>PENTAX K-3 II</code>용 Lightroom DCP를 생성할 수 있습니다. 다만 펌웨어 실행 일치와 실제 카메라 JPEG 사이의 픽셀·ΔE<sub>00</sub> 검증은 별도 과제입니다.</li>
+<li>펌웨어 1.12 카메라가 찍은 Natural(모든 설정 0, ISO 100, sRGB) ColorChecker DNG와 비교하면 오프라인 모델과 독립 DCP는 카메라 내장 JPEG와 24패치 평균 ΔE<sub>00</sub> <strong>0.433·0.440</strong>(ΔE76 0.61), 16×16 평탄 블록 <strong>0.438·0.440</strong>으로 맞습니다. 같은 DNG의 실제 Lightroom Classic 16.0.1(PV 15.4) 출력은 24패치 ΔE<sub>00</sub> <strong>1.989</strong>(평탄 블록 <strong>2.006</strong>)로, 기존 합성 톤 후보(2.591)와 Adobe Standard(3.118)보다 가깝고 Camera Natural(1.794 · 1.251)과 같은 수준입니다.</li>
 </ul>
 </section>
 
 <div class="scope">
-<div class="ok"><h3><span class="badge ok">확인</span> 원본 코드 실행으로 확인</h3>
+<div class="ok"><h3><span class="badge ok">확인</span> 원본 코드 실행·실측으로 확인</h3>
 <ul>
 <li>초기화 데이터 복사(<code>0x288..0x2A0</code>), 정적 생성자 4종, 프로필 11종 기본값 레코드</li>
 <li><code>0x024C2598</code>(<code>CC0</code> Q8 행렬), <code>0x024C255C</code>(<code>YC</code> Q12 행렬)와 순수 Python 정수식 완전 일치</li>
 <li>일반 커스텀 이미지 9종(5열 곡선군)·Reversal Film 7곡선·NEON 1,280점 확장 곡선의 완전 일치</li>
 <li>단일 곡선 10종 설정 조합과 Natural 전체 6,561개 톤 조합에서 에뮬레이터 대비 불일치 0건</li>
+<li>펌웨어 1.12 ColorChecker DNG(Natural) 오프라인 모델·DCP 대 내장 JPEG ΔE<sub>00</sub>(0.433·0.440) 및 실제 Lightroom Classic 16.0.1 비교(1.989)</li>
 </ul></div>
 <div class="static"><h3><span class="badge static">정적 분석</span> 코드를 읽어 확인</h3>
 <ul>
@@ -55,7 +56,7 @@
 </ul></div>
 <div class="open"><h3><span class="badge open">미확인</span> 확인하지 않은 것</h3>
 <ul>
-<li>실제 K-3 II 펌웨어 1.12 카메라 촬영 RAW·JPEG 쌍의 ΔE<sub>00</sub> 실측 비교</li>
+<li>Natural 외 다른 9개 Custom Image와 복수 조명·고감도 조건의 펌웨어 1.12 실측</li>
 <li>Monochrome 필터 효과(<code>0x4041212C</code> 1..8번) 및 웜/쿨 조색과 <code>Cross Processing</code> 개별 곡선 출력</li>
 </ul></div>
 </div>
@@ -140,6 +141,24 @@
 </ul>
 </section>
 
+<section id="validation">
+<h2>펌웨어 1.12 실사 DNG · Lightroom Classic 16.0.1 검증</h2>
+<p class="takeaway">펌웨어 1.12로 찍은 ColorChecker Classic DNG 한 장(Natural, 모든 설정 0, ISO 100, sRGB)에서 오프라인 펌웨어 DCP는 내장 카메라 JPEG과 평균 ΔE<sub>00</sub> <strong>0.440</strong>으로 일치했고, 실제 Lightroom Classic 16.0.1 출력은 평균 ΔE<sub>00</sub> <strong>1.989</strong>였습니다.</p>
+<div class="table-wrap"><table>
+<caption>K-3 II 펌웨어 1.12 ColorChecker DNG 대 내장 JPEG 색차 비교 (As Shot · 0 EV)</caption>
+<thead><tr><th>렌더링 · 프로파일</th><th class="n">24패치 ΔE<sub>00</sub> (평균 / 중앙값)</th><th class="n">24패치 ΔE76</th><th class="n">회색 6 ΔE<sub>00</sub></th><th class="n">16×16 평탄 블록 ΔE<sub>00</sub></th><th class="n">평탄 픽셀 중앙값</th></tr></thead>
+<tbody>
+<tr><th scope="row">오프라인 펌웨어 모델</th><td class="n">0.433 / 0.371</td><td class="n">0.61</td><td class="n">0.441</td><td class="n">0.438</td><td class="n">0.453</td></tr>
+<tr><th scope="row">오프라인 펌웨어 DCP</th><td class="n">0.440 / 0.391</td><td class="n">0.61</td><td class="n">0.448</td><td class="n">0.440</td><td class="n">0.465</td></tr>
+<tr><th scope="row">Lightroom 16.0.1 · 펌웨어 Natural DCP</th><td class="n">1.989 / 2.030</td><td class="n">3.51</td><td class="n">2.651</td><td class="n">2.006</td><td class="n">2.068</td></tr>
+<tr><th scope="row">Lightroom 16.0.1 · 카메라 자체 CM 펌웨어 DCP</th><td class="n">2.096 / 1.968</td><td class="n">3.77</td><td class="n">2.655</td><td class="n">1.972</td><td class="n">2.147</td></tr>
+<tr><th scope="row">Lightroom 16.0.1 · Adobe Camera Natural</th><td class="n">1.794 / 1.470</td><td class="n">3.19</td><td class="n">1.747</td><td class="n">1.251</td><td class="n">1.356</td></tr>
+<tr><th scope="row">Lightroom 16.0.1 · 기존 #1376 합성 톤 DCP</th><td class="n">2.591 / 2.222</td><td class="n">3.86</td><td class="n">2.271</td><td class="n">2.286</td><td class="n">2.235</td></tr>
+<tr><th scope="row">Lightroom 16.0.1 · Adobe Standard</th><td class="n">3.118 / 2.776</td><td class="n">6.55</td><td class="n">1.817</td><td class="n">2.481</td><td class="n">2.509</td></tr>
+</tbody></table></div>
+<p>Lightroom Classic 16.0.1(Process Version 15.4, 16비트 sRGB TIFF, 모든 보정 슬라이더 0)은 오프라인 DNG 기준 경로와 달리 밝은 무채색(<code>white</code>·<code>neutral 8</code>)을 카메라 JPEG보다 <strong>−5.6 · −4.6 L*</strong> 낮게 그립니다(<code>Camera Natural</code>도 같은 구간에서 −5.9 · −4.9 L*). 반면 어두운 회색 세 패치의 오차는 0.2~0.5 L* 안쪽입니다. 전체 수치, XMP 프로파일 다이제스트, 픽셀 SHA-256은 <a href="k3ii-color-validation.json">k3ii-color-validation.json</a>에 있습니다.</p>
+</section>
+
 <section id="reproduce">
 <h2>재현 방법</h2>
 <pre><code>python tools/export_color_tables.py .private/decoded/decoded.bin --compare analysis/k3ii-color-tables.json
@@ -154,6 +173,7 @@ python -m unittest tests.test_color_engine</code></pre>
 <ul class="refs">
 <li><a href="k3ii-color-tables.json">analysis/k3ii-color-tables.json</a> — 추출된 K-3 II 색 행렬·감마·<code>CSY</code>·<code>YCOF</code>·DNG 행렬 표</li>
 <li><a href="k3ii-color-engine-checks.json">analysis/k3ii-color-engine-checks.json</a> — 10개 모드 및 Natural 6,561종 톤 조합 체크섬</li>
+<li><a href="k3ii-color-validation.json">analysis/k3ii-color-validation.json</a> — 펌웨어 1.12 ColorChecker DNG 오프라인·Lightroom Classic 16.0.1 실측 검증</li>
 <li><a href="../tools/k3ii_tuning_emulator.py">tools/k3ii_tuning_emulator.py</a> · <a href="../tools/export_color_tables.py">export_color_tables.py</a> · <a href="../tools/k3ii_color_engine.py">k3ii_color_engine.py</a> · <a href="../tools/check_color_engine.py">check_color_engine.py</a> · <a href="../tools/make_k3ii_profile.py">make_k3ii_profile.py</a></li>
 <li><a href="../tests/test_color_engine.py">tests/test_color_engine.py</a> — 단위 테스트</li>
 </ul>
