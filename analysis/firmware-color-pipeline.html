@@ -63,7 +63,7 @@
 
 <section id="pipeline">
 <h2>색 처리 파이프라인 구조</h2>
-<p class="takeaway">K-3 II는 <code>CC0</code>(Q8)·감마(14비트 256점)·<code>YC</code>(Q12 BT.601 기반)·<code>CSY</code>(14비트 휘도별 채도 억제)·<code>YCOF</code>(조색 오프셋) 순서로 색 매개변수를 계산합니다.</p>
+<p class="takeaway">K-3 II는 기본 색감을 정하는 <strong>색 행렬(<code>CC0</code>)</strong> → 밝기와 대비를 다듬는 <strong>감마 곡선</strong> → 밝기와 색 성분을 나누는 <strong><code>YC</code> 변환</strong> → 아주 밝은 영역의 색 번짐을 줄이는 <strong>채도 억제(<code>CSY</code>)</strong> → 은은하게·블리치 바이패스에 색조를 입히는 <strong>조색(<code>YCOF</code>)</strong> 순서로 색 매개변수를 계산합니다.</p>
 <figure class="diagram">
 <figcaption>K-3 II Custom Image 색 매개변수 계산과 DCP 변환 경로</figcaption>
 <div class="dg-scroll">
@@ -134,16 +134,49 @@
 
 <section id="math">
 <h2>K-3 II 고유의 고정소수점 차이</h2>
+<p>K-3 II는 K-3 Mark III와 같은 색 엔진 계열이지만, 펌웨어 내부의 정수 단위와 색공간 처리에서 아래 세 가지가 다릅니다.</p>
 <ul>
-<li><strong>CC0</strong>: <code>Q13</code> 행렬곱(<code>+ 0x1000 &gt;&gt; 13</code>)으로 <code>sat_or_filter × mode_matrix</code> → (AdobeRGB 시 <code>color_space_matrix × stage</code>) → <code>stage × common</code>을 구한 뒤, 0 방향 절삭(<code>int(v * 256 / 8192)</code>) 후 각 행의 대각 성분을 <code>256 - sum(비대각)</code>으로 맞춰 흰색 중립을 보존합니다.</li>
-<li><strong>YC</strong>: K-3 Mark III(1.0 = 256)와 달리 K-3 II는 <code>Q12</code>(<code>1.0 = 4096</code>, 13비트 부호)를 쓰며 기본 행렬은 <code>[1224, 2403, 469, -691, -1357, 2048, 2048, -1715, -333]</code>입니다.</li>
-<li><strong>CSY</strong>: ROM <code>0x02A2C034</code>의 14비트 구간(경계 1024·4096·8192·12288·14336)으로 75%~100% 고휘도 구간의 채도를 선형 감쇠합니다.</li>
+<li><strong>색 행렬(<code>CC0</code>) — 무채색 균형 유지</strong>: <code>Q13</code>(1.0 = 8,192) 반올림 행렬곱(<code>+ 0x1000 &gt;&gt; 13</code>)으로 <code>채도(또는 모노톤 필터) × 모드 행렬</code> → (AdobeRGB일 때 <code>색공간 변환 행렬</code>) → <code>센서 공통 행렬</code> 순서로 곱합니다. 결과를 <code>Q8</code>(1.0 = 256)로 줄일 때 0 방향으로 버린 뒤, 흰색과 회색에 색이 섞이지 않도록 각 줄의 대각 성분을 <code>256 − 나머지 두 칸의 합</code>으로 맞춥니다.</li>
+<li><strong>밝기·색차 변환(<code>YC</code>) — 16배 정밀한 <code>Q12</code> 단위</strong>: K-3 Mark III는 1.0을 <code>256</code>(Q8)으로 쓰지만, K-3 II는 1.0을 <code>4,096</code>(<code>Q12</code>, 13비트 부호 정수)으로 씁니다. 기본 변환 행렬은 <code>[1224, 2403, 469, -691, -1357, 2048, 2048, -1715, -333]</code>입니다.</li>
+<li><strong>하이라이트 채도 억제(<code>CSY</code>) — 밝은 부분 색 번짐 방지</strong>: ROM <code>0x02A2C034</code>의 14비트 구간(경계 1024·4096·8192·12288·14336)을 따라, 전체 밝기의 75%~100%에 해당하는 아주 밝은 구간에서 채도를 서서히 낮춥니다.</li>
 </ul>
 </section>
 
 <section id="validation">
 <h2>펌웨어 1.12 실사 DNG · Lightroom Classic 16.0.1 검증</h2>
-<p class="takeaway">펌웨어 1.12로 찍은 ColorChecker Classic DNG 한 장(Natural, 모든 설정 0, ISO 100, sRGB)에서 오프라인 펌웨어 DCP는 내장 카메라 JPEG과 평균 ΔE<sub>00</sub> <strong>0.440</strong>으로 일치했고, 실제 Lightroom Classic 16.0.1 출력은 평균 ΔE<sub>00</sub> <strong>1.989</strong>였습니다.</p>
+<p class="takeaway">펌웨어 1.12로 찍은 ColorChecker Classic DNG 한 장(Natural, 모든 설정 0, ISO 100, sRGB)에서 오프라인 펌웨어 DCP는 내장 카메라 JPEG과 24패치 평균 색차 ΔE<sub>00</sub> <strong>0.44</strong>로 거의 일치했고, 실제 Lightroom Classic 16.0.1 출력도 평균 ΔE<sub>00</sub> <strong>1.99</strong>로 Adobe Standard(<strong>3.12</strong>)나 기존 합성 톤 후보(<strong>2.59</strong>)보다 카메라 색에 훨씬 가까웠습니다.</p>
+<p>ΔE<sub>00</sub>는 숫자가 작을수록 카메라 JPEG 색에 가깝습니다. 1 안팎이면 눈으로 구별하기 어렵고, 2 안팎이면 나란히 놓았을 때 밝은 흰색 구간의 미묘한 밝기 차이 정도만 느껴지는 수준입니다.</p>
+<figure class="diagram">
+<figcaption>K-3 II 펌웨어 1.12 ColorChecker DNG의 카메라 JPEG 대비 색차 비교 (24패치 평균 ΔE<sub>00</sub>)</figcaption>
+<div class="dg-scroll">
+<svg class="dg" viewBox="0 0 800 246" role="img" aria-labelledby="dg-val-title dg-val-desc">
+<title id="dg-val-title">K-3 II 펌웨어 1.12 Natural DNG의 프로파일별 카메라 JPEG 대비 ΔE00 막대 그래프</title>
+<desc id="dg-val-desc">0부터 4까지의 눈금 위에 다섯 개의 가로 막대가 놓입니다. 오프라인 펌웨어 DCP 0.44, Lightroom Camera Natural 1.79, Lightroom 펌웨어 Natural DCP 1.99, Lightroom 기존 합성 톤 DCP 2.59, Lightroom Adobe Standard 3.12입니다. 막대가 짧을수록 카메라 내장 JPEG에 가깝습니다.</desc>
+<path class="g" d="M250 32V208"/><text class="n mid" x="250" y="24">0</text>
+<path class="g" d="M370 32V208"/><text class="n mid" x="370" y="24">1</text>
+<path class="g" d="M490 32V208"/><text class="n mid" x="490" y="24">2</text>
+<path class="g" d="M610 32V208"/><text class="n mid" x="610" y="24">3</text>
+<path class="g" d="M730 32V208"/><text class="n mid" x="730" y="24">4</text>
+<text class="s end" x="238" y="57">오프라인 · 펌웨어 Natural DCP</text>
+<rect class="b ok" x="250" y="44" width="52.8" height="18" rx="4"><title>오프라인 펌웨어 Natural DCP: 0.440</title></rect>
+<text class="mono" x="310" y="57">0.44</text>
+<text class="s end" x="238" y="91">Lightroom · Adobe Camera Natural</text>
+<rect class="b" x="250" y="78" width="215.3" height="18" rx="4"><title>Lightroom Adobe Camera Natural: 1.794</title></rect>
+<text class="mono" x="472" y="91">1.79</text>
+<text class="s end" x="238" y="125">Lightroom · 펌웨어 Natural DCP</text>
+<rect class="b key" x="250" y="112" width="238.7" height="18" rx="4"><title>Lightroom 펌웨어 Natural DCP: 1.989</title></rect>
+<text class="mono" x="496" y="125">1.99</text>
+<text class="s end" x="238" y="159">Lightroom · 기존 #1376 합성 톤</text>
+<rect class="b" x="250" y="146" width="310.9" height="18" rx="4"><title>Lightroom 기존 합성 톤 DCP: 2.591</title></rect>
+<text class="mono" x="568" y="159">2.59</text>
+<text class="s end" x="238" y="193">Lightroom · Adobe Standard</text>
+<rect class="b" x="250" y="180" width="374.2" height="18" rx="4"><title>Lightroom Adobe Standard: 3.118</title></rect>
+<text class="mono" x="631" y="193">3.12</text>
+<text class="n mid" x="490" y="232">카메라 내장 JPEG 대비 24패치 평균 ΔE00 (막대가 짧을수록 가까움)</text>
+</svg>
+</div>
+<ul class="dg-legend"><li><i class="ok"></i>오프라인 기준 계산</li><li><i class="key"></i>실제 Lightroom 16.0.1 · 펌웨어 프로파일</li><li><i></i>실제 Lightroom 16.0.1 · 비교 프로파일</li></ul>
+</figure>
 <div class="table-wrap"><table>
 <caption>K-3 II 펌웨어 1.12 ColorChecker DNG 대 내장 JPEG 색차 비교 (As Shot · 0 EV)</caption>
 <thead><tr><th>렌더링 · 프로파일</th><th class="n">24패치 ΔE<sub>00</sub> (평균 / 중앙값)</th><th class="n">24패치 ΔE76</th><th class="n">회색 6 ΔE<sub>00</sub></th><th class="n">16×16 평탄 블록 ΔE<sub>00</sub></th><th class="n">평탄 픽셀 중앙값</th></tr></thead>
@@ -156,7 +189,7 @@
 <tr><th scope="row">Lightroom 16.0.1 · 기존 #1376 합성 톤 DCP</th><td class="n">2.591 / 2.222</td><td class="n">3.86</td><td class="n">2.271</td><td class="n">2.286</td><td class="n">2.235</td></tr>
 <tr><th scope="row">Lightroom 16.0.1 · Adobe Standard</th><td class="n">3.118 / 2.776</td><td class="n">6.55</td><td class="n">1.817</td><td class="n">2.481</td><td class="n">2.509</td></tr>
 </tbody></table></div>
-<p>Lightroom Classic 16.0.1(Process Version 15.4, 16비트 sRGB TIFF, 모든 보정 슬라이더 0)은 오프라인 DNG 기준 경로와 달리 밝은 무채색(<code>white</code>·<code>neutral 8</code>)을 카메라 JPEG보다 <strong>−5.6 · −4.6 L*</strong> 낮게 그립니다(<code>Camera Natural</code>도 같은 구간에서 −5.9 · −4.9 L*). 반면 어두운 회색 세 패치의 오차는 0.2~0.5 L* 안쪽입니다. 전체 수치, XMP 프로파일 다이제스트, 픽셀 SHA-256은 <a href="k3ii-color-validation.json">k3ii-color-validation.json</a>에 있습니다.</p>
+<p>오프라인 펌웨어 DCP(<strong>0.44</strong>)에 비해 실제 Lightroom Classic 16.0.1(Process Version 15.4, 16비트 sRGB TIFF, 모든 보정 슬라이더 0) 출력이 <strong>1.99</strong>로 커지는 까닭은, Lightroom이 모든 프로파일에서 가장 밝은 흰색·밝은 회색 구간을 카메라 JPEG보다 살짝 어둡게 눌러 그리기 때문입니다(<code>white</code>·<code>neutral 8</code>에서 −5.6 · −4.6 L*, Adobe <code>Camera Natural</code>도 같은 구간에서 −5.9 · −4.9 L*). 반면 어두운 회색 세 패치의 밝기 오차는 0.2~0.5 L* 안쪽으로 잘 맞습니다. 전체 수치, XMP 프로파일 다이제스트, 픽셀 SHA-256은 <a href="k3ii-color-validation.json">k3ii-color-validation.json</a>에 있습니다.</p>
 </section>
 
 <section id="reproduce">

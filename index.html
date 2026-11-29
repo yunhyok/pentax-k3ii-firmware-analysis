@@ -49,7 +49,7 @@
 <h3><a href="analysis/guide-pipeline.html">카메라의 색은 어떻게 만들어지는가</a></h3>
 <p class="state">펌웨어 1.12 실사 DNG 오프라인·Lightroom 실측 검증</p>
 <dl>
-<dt>알아낸 것</dt><dd>RAW에서 JPEG까지 가는 처리 단계와 Custom Image 11종의 <code>CC0</code>·<code>YC</code>·감마·<code>CSY</code>·조색 수치를 펌웨어 실행으로 확인했습니다. 10개 단일 곡선 모드(Natural 6,561종 톤 조합 포함)를 순수 Python 엔진과 독립 DCP 생성기로 재현했습니다. 펌웨어 1.12 실사 ColorChecker DNG(Natural) 비교에서 오프라인 모델·DCP는 카메라 JPEG와 24패치 ΔE<sub>00</sub> <strong>0.43·0.44</strong>(ΔE76 0.61), 16×16 평탄 블록 <strong>0.44</strong>로 일치했고, 실제 Lightroom Classic 16.0.1 출력은 24패치 ΔE<sub>00</sub> <strong>1.99</strong>(Adobe Camera Natural 1.79, Adobe Standard 3.12, 기존 합성 톤 2.59)입니다.</dd>
+<dt>알아낸 것</dt><dd>RAW가 JPEG이 되는 처리 순서와 Custom Image 11종의 색 행렬(<code>CC0</code>)·밝기/색차 변환(<code>YC</code>)·감마·밝은 영역 채도 억제(<code>CSY</code>)·조색 수치를 펌웨어 실행으로 확인했습니다. 10개 단일 곡선 모드(Natural 6,561종 톤 조합 포함)를 순수 Python 엔진과 독립 DCP 생성기로 옮겨 에뮬레이터와 불일치 0건으로 대조했습니다. 펌웨어 1.12 실사 ColorChecker DNG(Natural)에서 오프라인 프로파일은 카메라 JPEG과 24패치 평균 색차 ΔE<sub>00</sub> <strong>0.44</strong>(16×16 평탄 블록 0.44)로 거의 일치했고, 실제 Adobe Lightroom Classic 16.0.1 출력도 ΔE<sub>00</sub> <strong>1.99</strong>로 Adobe Standard(<strong>3.12</strong>)나 기존 합성 톤 후보(<strong>2.59</strong>)보다 가깝고 Adobe Camera Natural(<strong>1.79</strong>)과 비슷한 수준입니다(ΔE<sub>00</sub>는 작을수록 카메라 JPEG에 가까움).</dd>
 <dt>아직 모르는 것</dt><dd>실제 픽셀이 하드웨어 회로 내부에서 처리되는 순서. Lightroom 실측은 Natural 단일 주광(ISO 100) 장면에 한정되며, <code>Cross Processing</code> 개별 곡선 DCP는 아직 수행하지 않았습니다.</dd>
 </dl>
 </li>
@@ -187,7 +187,7 @@
 </div>
 <ul class="dg-legend"><li><i class="ok"></i>확인</li><li><i class="model"></i>모델</li><li><i class="open"></i>미확인</li></ul>
 </figure>
-<p class="wrap-note small muted">이 기종의 RAW로 한 Lightroom 색 프로파일 실험은 성격이 다릅니다. 실제 RAW 파일을 실제 Adobe Lightroom Classic에 넣어 얻은 측정값입니다. <a href="https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/lightroom-bridge.html">K-3 Mark III 저장소의 Lightroom 색 프로파일 문서</a>에 세 기종을 함께 정리했습니다.</p>
+<p class="wrap-note small muted">이 기종의 RAW로 한 Lightroom 색 프로파일 실험은 성격이 다릅니다. 실제 RAW 파일을 실제 Adobe Lightroom Classic에 넣어 얻은 측정값입니다. <a href="https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/guide-lightroom.html">K-3 Mark III 저장소의 Lightroom 색 프로파일 문서</a>에 세 기종을 함께 정리했습니다.</p>
 </section>
 
 <section class="band wrap" id="map">

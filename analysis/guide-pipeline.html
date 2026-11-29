@@ -71,6 +71,7 @@
 <rect class="b ok" x="206" y="184" width="400" height="50" rx="8"/>
 <text class="t" x="218" y="205">톤 · 화이트 밸런스 · 색 행렬 설정</text>
 <text class="s" x="218" y="223">계산한 값을 B2Y 레지스터에 기록</text>
+<a href="firmware-color-pipeline.html"><text class="t end" x="530" y="205">색 표</text></a>
 <a href="deep-analysis.html"><text class="t end" x="570" y="205">개관</text></a>
 <a href="pipeline-analysis.html"><text class="t end" x="594" y="205">①</text></a>
 
@@ -219,6 +220,7 @@
 <tbody>
 <tr><th scope="row">개관</th><td><a href="deep-analysis.html">하드웨어 식별과 RAW 현상 개관</a> (시작하기 주제)</td><td>RAW 현상 함수, 톤 곡선을 만드는 계산</td></tr>
 <tr><th scope="row">①</th><td><a href="pipeline-analysis.html">RAW 이후의 톤·WB·색 행렬</a></td><td>작업 목록과 레시피, 톤 선택값, 화이트 밸런스·색 행렬·클립 설정</td></tr>
+<tr><th scope="row">색 표</th><td><a href="firmware-color-pipeline.html">커스텀 이미지 11종 색 행렬·감마·DCP 생성</a></td><td>Custom Image 11종 색 표 추출, 순수 Python 엔진(8,361건 일치), 1.12 실사 DNG · Lightroom 16.0.1 검증</td></tr>
 <tr><th scope="row">⑦</th><td><a href="tone-provenance.html">톤 문맥과 곡선 생산자의 연결</a></td><td>곡선 생산자가 읽는 문맥, 정수 계산, ROM 기반 곡선 생성</td></tr>
 <tr><th scope="row">⑧</th><td><a href="tone-inputs.html">톤 입력의 원본 생산자</a></td><td>recipe·문맥 생성자 출력과 recipe 입력을 쓰는 코드, 기존값 유지 조건</td></tr>
 <tr><th scope="row">⑨</th><td><a href="tone-scale.html">recipe+9C 정수 생산자와 내장 입력 복사</a></td><td>톤 정수 recipe+0x9C를 만드는 산술, 0 저장과 0 분모 경계, job 내장 입력 복사</td></tr>
@@ -294,6 +296,7 @@
 <tr><td>RAW 현상 함수가 만든 작업이 작업 목록과 레시피를 거쳐 색 처리 모듈의 톤·색 행렬 적용 함수에 전달됨</td><td><span class="badge static">정적 분석</span></td><td><a href="pipeline-analysis.html#flow">① 작업 전달</a></td></tr>
 <tr><td>레시피 11종의 모듈 호출 순서. RAW 입력·톤·스케일러·저장이 모두 있는 것은 3종</td><td><span class="badge ok">확인</span></td><td><a href="pipeline-analysis.html#flow">① 작업 전달</a></td></tr>
 <tr><td>톤 곡선의 보간·구성·확장 계산이 기준식과 268,288개 출력에서 일치</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="deep-analysis.html#tone">개관의 톤 절</a></td></tr>
+<tr><td>Custom Image 11종의 CC0·YC·감마·CSY·조색 표 추출과 10종·Natural 6,561조합 에뮬레이터 완전 일치, 1.12 실사 DNG 오프라인(ΔE<sub>00</sub> 0.44)·Lightroom 16.0.1(1.99) 검증</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="firmware-color-pipeline.html">커스텀 이미지 11종 색 행렬·감마·DCP 생성</a></td></tr>
 <tr><td>톤 선택값 6이 Reversal Film임. 메타데이터 값 변환과 메뉴 문자열 두 경로로 확인</td><td><span class="badge ok">확인</span></td><td><a href="pipeline-analysis.html#selector">① 톤 선택값</a>, <a href="output-menu-analysis.html#menu">② 메뉴</a></td></tr>
 <tr><td>같은 작업 객체의 포인터 생산자와 조건부 문맥 복사, 곡선 생산자와 톤 처리자가 같은 문맥 주소를 받음</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="tone-provenance.html">⑦ 문맥·곡선</a></td></tr>
 <tr><td>문맥 정수 계산 8개 조합과, 그 값으로 만든 ROM 기반 곡선이 값을 직접 넣은 경우와 일치</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="tone-provenance.html">⑦ 문맥·곡선</a></td></tr>
