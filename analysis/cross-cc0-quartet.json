@@ -1,0 +1,364 @@
+{
+  "scope": "Public model only. Positive factors floor(gain * multiplier / 256). One u16 gain and color space per hypothesis. Selector classes 0..4 and saturation indices 0..8 independent per input and hypothesis. Selector 2 includes the fallback multiplier. Count distinct ordered CC0 tuples, not settings or frequencies. Same gain and each same-selector constraint applied separately across hypotheses. Combining triples starts with two ambiguous triples sharing the same ordered pair. No measured reachability, table dispatch, pixels or JPEG.",
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "controls": {
+    "inputs": [
+      34,
+      158,
+      12,
+      92
+    ],
+    "modes": [
+      5,
+      4,
+      2,
+      1
+    ],
+    "selected": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "initial": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rgby_sha256": "ce59e6a4f1c06f43e9a0f8f8c91be54574a3ed2196517e83b1ba167bf525e669"
+  },
+  "pair_spaces": [
+    [
+      "sRGB",
+      "sRGB"
+    ],
+    [
+      "sRGB",
+      "Adobe RGB"
+    ],
+    [
+      "Adobe RGB",
+      "sRGB"
+    ],
+    [
+      "Adobe RGB",
+      "Adobe RGB"
+    ]
+  ],
+  "pair_counts": [
+    0,
+    0,
+    0,
+    123
+  ],
+  "sorted_pairs_le_i16_sha256": "1bf03e62168fd0b3215308af4000c940a68bc2fcf979ee79ac54d087570246e9",
+  "overlap_space": "Adobe RGB",
+  "extensions": [
+    {
+      "inputs": [
+        34,
+        158,
+        12
+      ],
+      "extendible_pairs": 123,
+      "tuples": 229,
+      "extensions_per_pair": [
+        1,
+        57
+      ],
+      "same_gain": 2,
+      "same_selectors": {
+        "34": 164,
+        "12": 171,
+        "34,12": 1
+      },
+      "interior_coefficients": {
+        "0": 14,
+        "1": 215
+      },
+      "sorted_tuples_le_i16_sha256": "7449c8ae0c6683832587849fed70e29bac85347d513c6b28c46e908db83ceafa"
+    },
+    {
+      "inputs": [
+        34,
+        158,
+        92
+      ],
+      "extendible_pairs": 123,
+      "tuples": 868,
+      "extensions_per_pair": [
+        2,
+        403
+      ],
+      "same_gain": 5,
+      "same_selectors": {
+        "34": 547,
+        "92": 571,
+        "34,92": 0
+      },
+      "interior_coefficients": {
+        "0": 36,
+        "1": 832
+      },
+      "sorted_tuples_le_i16_sha256": "e9e1c1efb1460d1a85305735c86ad7215f329806389036f3d6f16b8b9acce275"
+    },
+    {
+      "inputs": [
+        34,
+        158,
+        12,
+        92
+      ],
+      "extendible_pairs": 123,
+      "tuples": 1776,
+      "extensions_per_pair": [
+        2,
+        1040
+      ],
+      "same_gain": 10,
+      "same_selectors": {
+        "34": 1103,
+        "12": 1408,
+        "92": 1093,
+        "34,12": 5,
+        "34,92": 0
+      },
+      "interior_coefficients": {
+        "0": 92,
+        "1": 1684
+      },
+      "sorted_tuples_le_i16_sha256": "b5ba2f0a243bc3b615f686ef7baa50fd68a54b0b4691348999483fb33b6ec1b5"
+    }
+  ],
+  "combining_triples": {
+    "candidates": 24017,
+    "both": 1776,
+    "selected_only": 97,
+    "initial_only": 932,
+    "neither": 21212
+  },
+  "change_one_coefficient": {
+    "both": {
+      "inputs": [
+        34,
+        158,
+        12,
+        92
+      ],
+      "cc0": [
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        [
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048
+        ],
+        [
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047
+        ],
+        [
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          2047,
+          -2048,
+          -2048
+        ]
+      ],
+      "selected": {
+        "gain": 54018,
+        "selectors": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "factors": [
+          54018,
+          13504,
+          19201,
+          27009
+        ],
+        "indices": [
+          4,
+          5,
+          8,
+          0
+        ]
+      },
+      "initial": {
+        "gain": 54018,
+        "selectors": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "factors": [
+          38192,
+          13504,
+          19201,
+          27009
+        ],
+        "indices": [
+          6,
+          8,
+          8,
+          1
+        ]
+      }
+    },
+    "initial_only": {
+      "input": 92,
+      "coefficient_one_based": 6,
+      "new_value": 2047,
+      "gains_with_12": {
+        "selected": [
+          [
+            51870,
+            59343
+          ]
+        ],
+        "initial": [
+          [
+            38192,
+            39131
+          ],
+          [
+            54018,
+            55346
+          ]
+        ]
+      },
+      "gains_with_changed_92": {
+        "selected": [
+          [
+            51202,
+            51678
+          ]
+        ],
+        "initial": [
+          [
+            54018,
+            55346
+          ]
+        ]
+      },
+      "gains_together": {
+        "selected": [],
+        "initial": [
+          [
+            54018,
+            55346
+          ]
+        ]
+      }
+    }
+  },
+  "same_selectors_34_12": {
+    "inputs": [
+      34,
+      158,
+      12
+    ],
+    "cc0": [
+      [
+        2047,
+        -2048,
+        -2048,
+        -2048,
+        2047,
+        -2048,
+        -2048,
+        2047,
+        -2048
+      ],
+      [
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048
+      ],
+      [
+        2047,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048
+      ]
+    ],
+    "selected": {
+      "gain": 49582,
+      "selectors": [
+        4,
+        0,
+        0
+      ],
+      "factors": [
+        49582,
+        12395,
+        12395
+      ],
+      "indices": [
+        4,
+        5,
+        7
+      ]
+    },
+    "initial": {
+      "gain": 38192,
+      "selectors": [
+        4,
+        1,
+        0
+      ],
+      "factors": [
+        38192,
+        13576,
+        9548
+      ],
+      "indices": [
+        6,
+        8,
+        8
+      ]
+    }
+  }
+}

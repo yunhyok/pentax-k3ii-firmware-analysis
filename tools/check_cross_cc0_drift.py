@@ -49,7 +49,7 @@ def explain_drift(bank, matrix34, matrix158):
     return result
 
 
-def collisions(bank, domain):
+def collisions(bank, domain, descriptors=(8, 4)):
     """For each shared matrix, keep both preimages. Their product is exact."""
     require(domain and list(domain) == sorted(set(domain)) and
             all(type(f) is int and f in FACTORS for f in domain), "increasing positive u16 factors")
@@ -62,7 +62,7 @@ def collisions(bank, domain):
         initial.append(rows)
     for ad in range(2):
         matches = {}
-        for d in (8, 4):
+        for d in descriptors:
             rows = defaultdict(lambda: array("H"))
             for f in domain:
                 for key in set(predictions(bank, d, ad, f)):
