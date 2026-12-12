@@ -1,0 +1,265 @@
+{
+  "scope": "Public body AF model, no new ARM or device run. Enabled calculation. s=(additive+direction)%65536; y=(next+s)%65536 before signed clamp. Differences list inclusive y ranges for the first hypothesis. Same initial compares (initial-40,0) with (initial,1) for initial>40. Consumer categories use af-control conditions. Independent trials restore state.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "checked": {
+    "af-input.json": {
+      "additive_cases": 14,
+      "requests_with_injected_direction": 10,
+      "requests_with_retained_direction_and_entry": [
+        "normal",
+        "alternate_state_2"
+      ]
+    },
+    "af-control.json": {
+      "body_request_and_handoff_cases": 14
+    }
+  },
+  "same_additive": {
+    "residue_delta": 1,
+    "request": {
+      "count": 32768,
+      "ranges": [
+        [
+          0,
+          32767
+        ]
+      ]
+    },
+    "ready_0": {
+      "call": {
+        "count": 2,
+        "ranges": [
+          [
+            230,
+            230
+          ],
+          [
+            32767,
+            32767
+          ]
+        ]
+      },
+      "call_and_band": {
+        "count": 4,
+        "ranges": [
+          [
+            230,
+            230
+          ],
+          [
+            365,
+            365
+          ],
+          [
+            400,
+            400
+          ],
+          [
+            32767,
+            32767
+          ]
+        ]
+      }
+    },
+    "ready_1": {
+      "call": {
+        "count": 2,
+        "ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            32767,
+            32767
+          ]
+        ]
+      },
+      "call_and_band": {
+        "count": 5,
+        "ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            230,
+            230
+          ],
+          [
+            365,
+            365
+          ],
+          [
+            400,
+            400
+          ],
+          [
+            32767,
+            32767
+          ]
+        ]
+      }
+    }
+  },
+  "same_initial": {
+    "residue_delta": 41,
+    "request": {
+      "count": 32808,
+      "ranges": [
+        [
+          0,
+          32767
+        ],
+        [
+          65496,
+          65535
+        ]
+      ]
+    },
+    "ready_0": {
+      "call": {
+        "count": 82,
+        "ranges": [
+          [
+            190,
+            230
+          ],
+          [
+            32727,
+            32767
+          ]
+        ]
+      },
+      "call_and_band": {
+        "count": 158,
+        "ranges": [
+          [
+            190,
+            230
+          ],
+          [
+            325,
+            400
+          ],
+          [
+            32727,
+            32767
+          ]
+        ]
+      }
+    },
+    "ready_1": {
+      "call": {
+        "count": 82,
+        "ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            32727,
+            32767
+          ],
+          [
+            65496,
+            65535
+          ]
+        ]
+      },
+      "call_and_band": {
+        "count": 199,
+        "ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            190,
+            230
+          ],
+          [
+            325,
+            400
+          ],
+          [
+            32727,
+            32767
+          ],
+          [
+            65496,
+            65535
+          ]
+        ]
+      }
+    }
+  },
+  "unknown_initial": {
+    "common_shift": {
+      "count": 65454,
+      "ranges": [
+        [
+          42,
+          65495
+        ]
+      ]
+    },
+    "common_normal_initial": {
+      "count": 65454,
+      "ranges": [
+        [
+          82,
+          65535
+        ]
+      ]
+    },
+    "common_alternate_initial": {
+      "count": 65454,
+      "ranges": [
+        [
+          41,
+          65494
+        ]
+      ]
+    },
+    "normal_only_shift": {
+      "count": 41,
+      "ranges": [
+        [
+          1,
+          41
+        ]
+      ]
+    },
+    "alternate_only_shift": {
+      "count": 41,
+      "ranges": [
+        [
+          0,
+          0
+        ],
+        [
+          65496,
+          65535
+        ]
+      ]
+    }
+  },
+  "example": {
+    "observed_alternate_initial": 50,
+    "modeled_normal_initial": 91,
+    "shift": 51,
+    "next_counter": 65525,
+    "request": 40
+  },
+  "fixed_shift_recovery": {
+    "zero_candidates": 32769,
+    "two_zeros_lower_bound": 2,
+    "next_counters": [
+      0,
+      21845,
+      43690
+    ],
+    "distinct_request_triples": 65536
+  }
+}

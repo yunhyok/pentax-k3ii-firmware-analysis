@@ -151,6 +151,7 @@
 <tr><th scope="row">입력 카운터는 타이머 드라이버가 가리키는 레지스터에서 읽음</th><td><span class="badge ok">확인</span></td><td><a href="af-input.html#binding">카운터와 보정값</a></td></tr>
 <tr><th scope="row">보정값은 조건을 통과하면 카운터에서 40을 뺀 값(분기에 따라 카운터 그대로)으로 저장됨</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-input.html#producer">카운터와 보정값</a></td></tr>
 <tr><th scope="row">보정값 저장, 요청값 계산, 구동 준비 입구 도달이 같은 객체에서 이어짐</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-input.html#handoff">카운터와 보정값</a></td></tr>
+<tr><th scope="row">방향 1·보정값 50과 방향 0·보정값 51은 다음 카운터의 값에 관계없이 같은 요청값을 냄</th><td><span class="badge model">모델</span></td><td><a href="af-input.html#request-ambiguity">방향과 보정값의 구별 조건</a></td></tr>
 <tr><th scope="row">렌즈 모델 바이트 <code>F1</code>·<code>F2</code>에 따른 내부 분기가 있음</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-drive.html#model">구동 분기</a></td></tr>
 <tr><th scope="row">서비스 문자열 “SDM On”은 촬영 AF와 다른 명령 <code>0x8601</code>을 씀</th><td><span class="badge static">정적 분석</span></td><td><a href="af-drive.html#model">구동 분기</a></td></tr>
 <tr><th scope="row">바디 드라이버 입구 아래의 호출 연결</th><td><span class="badge static">정적 분석</span></td><td><a href="af-drive.html#drive">구동 분기</a></td></tr>
