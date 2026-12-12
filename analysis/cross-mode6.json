@@ -1,0 +1,85 @@
+{
+  "scope": "Published selector model only. Equality of CC0 or YC separately, fixed state, one deterministic field per matrix, merged values allowed. No dispatch or pixel observations.",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "observed_levels": {
+    "+0x08": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "+0x10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "+0x14": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ]
+  },
+  "same_rgby": {
+    "pairs": 20,
+    "patterns": 536,
+    "by_field": {
+      "+0x08": 31,
+      "+0x10": 238,
+      "+0x14": 282
+    },
+    "ambiguous_nonconstant": 13
+  },
+  "all": {
+    "pairs": 136,
+    "patterns": 5066,
+    "by_field": {
+      "+0x08": 52,
+      "+0x10": 4140,
+      "+0x14": 877
+    },
+    "ambiguous_nonconstant": 1
+  },
+  "hidden_change_within_groups": [
+    117,
+    235
+  ],
+  "ambiguous_singleton": [
+    117
+  ],
+  "complete_plan": {
+    "components": {
+      "+0x08/+0x10": 1,
+      "+0x08/+0x14": 1,
+      "+0x10/+0x14": 2
+    },
+    "lower_bound": 13,
+    "minimum_inputs": 13,
+    "subsets_checked_at_minimum": 2380,
+    "minimum_plans": 14,
+    "example": [
+      7,
+      31,
+      46,
+      56,
+      75,
+      84,
+      112,
+      115,
+      117,
+      156,
+      169,
+      235,
+      238
+    ]
+  }
+}
