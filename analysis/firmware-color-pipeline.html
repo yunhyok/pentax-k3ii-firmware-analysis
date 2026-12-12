@@ -304,7 +304,7 @@ python -m unittest discover -s tests -p 'test_cross_mode9.py' -v</code></pre>
 python -m unittest discover -s tests -p 'test_cross_cc0_limits.py' -v</code></pre>
 
 <h3 id="cross-cc0-pairs">공통 배율을 모를 때 초기 표 유지와 선택된 표 사용을 가르는 두 입력</h3>
-<p><strong>공개 모델에서 입력 34와 158의 CC0를 함께 보면 두 가설을 구별할 수 있습니다.</strong> 두 입력에 쓰이는 배율은 같은 양수이고 색공간도 같아야 합니다. 그 값을 미리 알 필요는 없습니다. 각 입력의 채도 인덱스는 두 가설에서 따로 0~8을 허용했습니다. 이 조건에서 모든 경우를 가르는 표 조합은 아홉 표 중 <code>Desc[8]</code>과 <code>Desc[4]</code>뿐입니다.</p>
+<p><strong>공개 모델에서 입력 34와 158의 CC0를 함께 보면 두 가설을 구별할 수 있습니다.</strong> 여기서는 두 입력에 같은 양수 배율과 색공간을 적용했습니다. <a href="#cross-cc0-drift">배율이 다를 때의 경계</a>도 아래에서 따로 구했습니다. 그 값을 미리 알 필요는 없습니다. 각 입력의 채도 인덱스는 두 가설에서 따로 0~8을 허용했습니다. 이 조건에서 모든 경우를 가르는 표 조합은 아홉 표 중 <code>Desc[8]</code>과 <code>Desc[4]</code>뿐입니다.</p>
 <p><a href="cross-selection.json">공개 RGBY 기록</a>에서 입력 34와 158은 12·92와 같은 묶음입니다. 둘은 키·대비·RGB 표 순서가 같고 <code>+0x08</code>·<code>+0x10</code>·<code>+0x14</code>가 모두 다릅니다. 160개 설정 중 같은 RGBY를 가지면서 이 두 표를 선택하는 쌍은 34·158 하나입니다. 아래 비교는 두 표를 실제로 읽었다는 뜻이 아닙니다.</p>
 <div class="table-wrap"><table>
 <caption>처음의 모드 9에 해당하는 표를 유지하는지, 선택된 모드를 따라 표를 바꾸는지 비교합니다.</caption>
@@ -340,11 +340,40 @@ python -m unittest discover -s tests -p 'test_cross_cc0_limits.py' -v</code></pr
 </tbody></table></div>
 <p>23과 72는 양쪽 모두 <code>Desc[0]</code>입니다. 두 입력의 인덱스를 독립적으로 허용했으므로 둘 중 하나만 추가해도 위 배율 쌍 수는 같습니다. 둘 다 추가해도 Adobe RGB에서는 반례가 남습니다. 예를 들어 선택된 표 가설에서 <var>f</var> = 25,334로 네 입력 모두 인덱스 8을 쓰면, 초기 표 가설에서 <var>g</var> = 36,048로 23·72는 인덱스 6, 153은 7, 171은 8을 쓸 때와 각각 같습니다.</p>
 <p><strong>왜 두 입력이 최소인가.</strong> Adobe RGB에서 두 배율이 모두 1이면 <code>Desc[4]</code>를 제외한 모든 표가 각각 초기 표와 겹칩니다. <code>Desc[4]</code>도 위의 153 사례에서 겹칩니다. 그래서 한 입력이나 같은 표의 반복으로는 보장할 수 없습니다. 서로 다른 표 36쌍 중 28쌍은 배율 1에서 탈락합니다. <code>Desc[4]</code>를 포함한 여덟 쌍 중 일곱 쌍도 <a href="cross-cc0-pairs.json">배율 쌍별 반례</a>가 있습니다. 남은 한 쌍은 네 색공간 조합에서 전부 검사했습니다.</p>
-<p><strong>보장이 사라지는 조건.</strong> 배율이 0이면 모든 CC0가 영행렬입니다. 양수여도 입력마다 배율이 달라지면 Adobe RGB에서 34는 배율 1·인덱스 0, 158은 배율 8,992·인덱스 8로 각각 두 가설이 일치합니다. <a href="pipeline-analysis.html#matrix">공개 연산식</a>에서 배수 선택값 4일 때 배율은 게인과 같아 16비트 게인을 모두 허용하면 이 범위를 계산할 수 있습니다. 실제 촬영 경로가 그 게인·선택값·인덱스에 도달하는지, 두 입력의 배율이 같은지는 확인되지 않았습니다.</p>
+<p><strong>보장이 사라지는 조건.</strong> 배율이 0이면 모든 CC0가 영행렬입니다. 입력마다 배율을 자유롭게 고르면 Adobe RGB에서 34는 배율 1·인덱스 0, 158은 배율 8,992·인덱스 8로 각각 두 가설이 일치합니다. <a href="pipeline-analysis.html#matrix">공개 연산식</a>에서 배수 선택값 4일 때 배율은 게인과 같아 16비트 게인을 모두 허용하면 이 범위를 계산할 수 있습니다. 실제 촬영 경로가 그 게인·선택값·인덱스에 도달하는지, 두 입력의 배율이 같은지는 확인되지 않았습니다.</p>
 <p><strong>근거와 다음 검증.</strong> 원본이 없어 공개 수치와 모델을 대조했으며 새 바이너리 정적 분석, 원본 코드의 PC 실행과 실기 확인은 하지 않았습니다. 원본 해시를 확인할 수 있을 때 34·158에서 <code>0x024C2598</code>의 표·인덱스, 객체 <code>+0x210</code>과 <code>+0x212</code>에서 구한 배율, 색공간, CC0를 먼저 대조합니다. 23·153과 72·171은 각각 조정값과 RGBY를 맞춘 대조군으로 남습니다. 실제 표 선택과 픽셀·JPEG의 동등성은 미확인입니다.</p>
 <p><a href="../tools/check_cross_cc0_pairs.py">전수 비교·관측값 역산 코드</a> · <a href="cross-cc0-pairs.json">전체 구간과 반례</a> · <a href="../tests/test_cross_cc0_pairs.py">독립 계산과 경계 검사</a></p>
 <pre><code>python tools/check_cross_cc0_pairs.py --compare analysis/cross-cc0-pairs.json
 python -m unittest discover -s tests -p 'test_cross_cc0_pairs.py' -v</code></pre>
+
+<h3 id="cross-cc0-drift">입력 34와 158의 배율이 얼마나 달라도 두 가설을 가를 수 있나</h3>
+<p><strong>공개 모델에서 두 입력 사이의 배율 차이가 각 가설에서 2,585 이하면 두 CC0로 가설을 구별할 수 있습니다.</strong> 그 차이를 2,586까지 허용하면 처음으로 반례가 나옵니다. 배율을 입력별로 알아서 두 가설에 똑같이 적용하면 경계가 달라집니다. 이때는 8,988까지 구별되고 8,989에서 첫 반례가 나옵니다.</p>
+<p>입력 34·158에 각각 <code>Desc[8]</code>·<code>Desc[4]</code>를 쓰는 가설의 배율을 <var>f</var>₃₄와 <var>f</var>₁₅₈, 두 입력 모두 초기 표 <code>Desc[0]</code>을 쓰는 가설의 배율을 <var>g</var>₃₄와 <var>g</var>₁₅₈로 둡니다. 비교하는 값은 <strong>한 가설 안에서 입력을 바꿀 때</strong> 생기는 차이 |<var>f</var>₃₄ − <var>f</var>₁₅₈|와 |<var>g</var>₃₄ − <var>g</var>₁₅₈|입니다. 네 배율은 각각 1~65,535의 정수이고 채도 인덱스는 각각 0~8입니다. 색공간은 한 가설 안에서 두 입력에 공통이며 가설 간에는 달라도 됩니다. 배율 0은 모든 표가 영행렬을 만들므로 제외했습니다.</p>
+
+<h4>배율을 따로 추정할 때의 첫 반례</h4>
+<div class="table-wrap"><table>
+<caption>두 가설 모두 Adobe RGB입니다. 각 입력에서 두 가설이 내는 CC0 아홉 값이 모두 일치합니다.</caption>
+<thead><tr><th scope="col">입력</th><th scope="col">선택된 표의 배율 · 인덱스</th><th scope="col">초기 표의 배율 · 인덱스</th><th scope="col">일치한 CC0의 첫 행</th></tr></thead>
+<tbody>
+<tr><th scope="row">34</th><td>49,582 · 4</td><td>38,192 · 6</td><td>2,047 · −2,048 · −2,048</td></tr>
+<tr><th scope="row">158</th><td>46,996 · 2</td><td>36,829 · 1</td><td>−2,048 · 2,047 · −2,048</td></tr>
+<tr><th scope="row">입력 간 배율 차이</th><td>2,586</td><td>1,363</td><td>두 입력의 행렬은 서로 다름</td></tr>
+</tbody></table></div>
+<p>두 CC0의 모든 성분이 12비트 제한값에 닿습니다. <a href="cross-cc0-drift.json">두 행렬의 전체 값</a>을 <code>explain_drift</code>에 넣고 비대각 성분에서 가능한 배율을 역산해도 위 차이가 각 가설의 최솟값입니다. 이 함수는 가설별·색공간별로 <code>(최소 차이, 34의 배율, 158의 배율)</code>을 반환합니다. 가능한 설명이 없으면 <code>None</code>입니다.</p>
+<p>두 차이의 상한을 다르게 정할 수도 있습니다. 선택된 표와 초기 표 순서로 상한이 <strong>(2,586, 1,363)</strong> 또는 <strong>(13,819, 0)</strong> 중 하나의 두 값에 모두 도달하면 반례가 있습니다. 그 밖의 상한 조합은 모두 구별됩니다. 예를 들어 초기 표 가설의 배율을 두 입력에 같게 고정해도 선택된 표 가설에서 60,815와 46,996을 허용하면 초기 표 가설의 공통 배율 34,712와 겹칩니다. 이는 특정 상한 안에 반례가 존재한다는 뜻이며 그보다 큰 차이에서 항상 겹친다는 뜻은 아닙니다.</p>
+
+<h4>추가로 알 수 있는 값에 따라 달라지는 경계</h4>
+<ul>
+<li><strong>두 가설 모두 sRGB.</strong> 입력 158에서 두 가설이 함께 낼 수 있는 CC0가 하나도 없습니다. 양수 배율이라면 158 하나로 구별할 수 있습니다.</li>
+<li><strong>입력별 배율을 두 가설에 똑같이 적용.</strong> 각 입력에서 <var>f</var>와 <var>g</var>가 같아야 합니다. Adobe RGB에서 34에 배율 3과 인덱스 4·0, 158에 배율 8,992와 인덱스 7·8을 각각 쓰면 두 가설이 일치합니다. 인덱스는 선택된 표와 초기 표 순서입니다. 배율 차이는 8,989입니다.</li>
+<li><strong>두 가설 모두 배수 선택값 4를 제외.</strong> <a href="pipeline-analysis.html#matrix">공개 연산식</a>의 나머지 배수는 최대 181입니다. 16비트 게인에서 배율은 최대 ⌊65,535 × 181 ÷ 256⌋ = 46,335입니다. 이때 34에서 겹치는 배율 쌍은 (1, 1)·(2, 2)·(3, 3)뿐입니다. 34에 양쪽 모두 배율 3을 쓰고, 158에 각각 3,558과 8,331을 쓰면 두 차이가 3,555와 8,328입니다. 두 가설에 같은 상한을 적용하면 8,327까지 구별됩니다. 이 반례는 선택값 0에서 각 배율의 네 배를 게인으로 넣어도 성립합니다.</li>
+<li><strong>입력 사이에 색공간 변경 허용.</strong> 선택된 표 가설에서 배율 49,582를 유지한 채 34는 Adobe RGB, 158은 sRGB로 바꾸면 초기 표 가설에서 둘 다 Adobe RGB와 배율 38,192를 쓰는 경우와 겹칩니다. 이때 두 배율 차이는 모두 0입니다.</li>
+</ul>
+<p><strong>전수 비교 방법.</strong> 각 입력에서 두 가설의 CC0 아홉 값이 정확히 일치하는 행렬을 찾고, 행렬마다 이를 만들 수 있는 두 가설의 배율을 따로 모았습니다. 예를 들어 양쪽 모두 Adobe RGB일 때 34에서 7종, 158에서 1,296종이 겹칩니다. 이 7 × 1,296쌍마다 가설별 두 배율 목록에서 가장 가까운 값을 찾았습니다. 가설마다 인덱스와 배율을 따로 고를 수 있어 두 최솟값을 동시에 달성할 수 있습니다. 배율을 입력별로 알 때는 먼저 두 가설의 배율 목록을 입력별로 교차했습니다. 네 색공간 조합에 대해 같은 비교를 하고, 별도로 연속 배율 구간의 끝점을 비교해 경계와 반례를 확인했습니다.</p>
+<p><strong>확인 범위.</strong> 원본이 없어 이번에는 공개 수치와 모델을 대조했습니다. 새 바이너리 정적 분석, 원본 코드의 PC 실행과 실기 확인은 하지 않았습니다. 위 배율·색공간·인덱스의 실제 도달 여부와 픽셀·JPEG 동등성은 미확인입니다. 원본 해시를 확인하면 두 입력에서 객체 <code>+0x210</code>의 게인, <code>+0x212</code>의 선택값, 색공간과 표·인덱스, CC0를 함께 대조합니다. 공개 기록만으로는 두 입력에서 게인은 같고 배수 선택값만 바뀌는 경우에도 판별이 가능한지 다음으로 검증할 수 있습니다.</p>
+<p><a href="../tools/check_cross_cc0_drift.py">배율 차이 전수 비교와 관측값 역산</a> · <a href="cross-cc0-drift.json">색공간별 경계와 반례 다섯 건</a> · <a href="../tests/test_cross_cc0_drift.py">별도 ISP 계산과 축소 전수 검사</a></p>
+<pre><code>python tools/check_cross_cc0_drift.py --compare analysis/cross-cc0-drift.json
+python -m unittest discover -s tests -p 'test_cross_cc0_drift.py' -v</code></pre>
 </section>
 
 <section id="math">

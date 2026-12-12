@@ -1,0 +1,406 @@
+{
+  "scope": "Public model only. Inputs [34,158]. Ordered hypotheses [selected,initial], descriptors [8,4] vs [0,0]. Independent indices 0..8 per input and hypothesis. Positive u16 factors, one space per hypothesis unless explicitly changed. Drift is the absolute difference between inputs within a hypothesis. A collision exists inside a pair of bounds iff both bounds meet or exceed one listed minimum pair. No measured reachability, dispatch, pixels or JPEG.",
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "maximum_factor_without_selector_4": 46335,
+  "input34_factor_pairs_without_selector_4": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "by_space": [
+    {
+      "selected_space": "sRGB",
+      "initial_space": "sRGB",
+      "shared_matrix_counts": [
+        2,
+        0
+      ],
+      "minimum_bounds": [],
+      "without_selector_4": [],
+      "equal_factors_per_input": null
+    },
+    {
+      "selected_space": "sRGB",
+      "initial_space": "Adobe RGB",
+      "shared_matrix_counts": [
+        1,
+        2717
+      ],
+      "minimum_bounds": [
+        [
+          10143,
+          12071
+        ],
+        [
+          40524,
+          8991
+        ]
+      ],
+      "without_selector_4": [
+        [
+          10143,
+          12071
+        ],
+        [
+          40524,
+          8991
+        ]
+      ],
+      "equal_factors_per_input": 12071
+    },
+    {
+      "selected_space": "Adobe RGB",
+      "initial_space": "sRGB",
+      "shared_matrix_counts": [
+        1,
+        29
+      ],
+      "minimum_bounds": [
+        [
+          49693,
+          59599
+        ],
+        [
+          50149,
+          41802
+        ],
+        [
+          52885,
+          39549
+        ]
+      ],
+      "without_selector_4": [],
+      "equal_factors_per_input": null
+    },
+    {
+      "selected_space": "Adobe RGB",
+      "initial_space": "Adobe RGB",
+      "shared_matrix_counts": [
+        7,
+        1296
+      ],
+      "minimum_bounds": [
+        [
+          2586,
+          1363
+        ],
+        [
+          13819,
+          0
+        ]
+      ],
+      "without_selector_4": [
+        [
+          3555,
+          8328
+        ]
+      ],
+      "equal_factors_per_input": 8989
+    }
+  ],
+  "first_common_bound": 2586,
+  "minimum_examples": [
+    {
+      "drifts": [
+        2586,
+        1363
+      ],
+      "selected": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          49582,
+          46996
+        ],
+        "indices": [
+          4,
+          2
+        ]
+      },
+      "initial": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          38192,
+          36829
+        ],
+        "indices": [
+          6,
+          1
+        ]
+      },
+      "cc0": [
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        [
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          2047
+        ]
+      ]
+    },
+    {
+      "drifts": [
+        13819,
+        0
+      ],
+      "selected": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          60815,
+          46996
+        ],
+        "indices": [
+          4,
+          2
+        ]
+      },
+      "initial": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          34712,
+          34712
+        ],
+        "indices": [
+          6,
+          2
+        ]
+      },
+      "cc0": [
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        [
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          2047
+        ]
+      ]
+    }
+  ],
+  "without_selector_4": [
+    {
+      "drifts": [
+        3555,
+        8328
+      ],
+      "selected": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          3,
+          3558
+        ],
+        "indices": [
+          4,
+          8
+        ]
+      },
+      "initial": {
+        "spaces": [
+          "Adobe RGB",
+          "Adobe RGB"
+        ],
+        "factors": [
+          3,
+          8331
+        ],
+        "indices": [
+          0,
+          8
+        ]
+      },
+      "cc0": [
+        [
+          5,
+          1,
+          0,
+          0,
+          7,
+          -1,
+          0,
+          0,
+          6
+        ],
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -1897,
+          -2048,
+          2047
+        ]
+      ]
+    }
+  ],
+  "equal_factors_per_input": {
+    "drifts": [
+      8989,
+      8989
+    ],
+    "selected": {
+      "spaces": [
+        "Adobe RGB",
+        "Adobe RGB"
+      ],
+      "factors": [
+        3,
+        8992
+      ],
+      "indices": [
+        4,
+        7
+      ]
+    },
+    "initial": {
+      "spaces": [
+        "Adobe RGB",
+        "Adobe RGB"
+      ],
+      "factors": [
+        3,
+        8992
+      ],
+      "indices": [
+        0,
+        8
+      ]
+    },
+    "cc0": [
+      [
+        5,
+        1,
+        0,
+        0,
+        7,
+        -1,
+        0,
+        0,
+        6
+      ],
+      [
+        2047,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        -2048
+      ]
+    ]
+  },
+  "selected_space_changes": {
+    "drifts": [
+      0,
+      0
+    ],
+    "selected": {
+      "spaces": [
+        "Adobe RGB",
+        "sRGB"
+      ],
+      "factors": [
+        49582,
+        49582
+      ],
+      "indices": [
+        4,
+        1
+      ]
+    },
+    "initial": {
+      "spaces": [
+        "Adobe RGB",
+        "Adobe RGB"
+      ],
+      "factors": [
+        38192,
+        38192
+      ],
+      "indices": [
+        6,
+        2
+      ]
+    },
+    "cc0": [
+      [
+        2047,
+        -2048,
+        -2048,
+        -2048,
+        2047,
+        -2048,
+        -2048,
+        2047,
+        -2048
+      ],
+      [
+        2047,
+        2047,
+        -2048,
+        -2048,
+        -2048,
+        -2048,
+        2047,
+        -2048,
+        2047
+      ]
+    ]
+  }
+}
