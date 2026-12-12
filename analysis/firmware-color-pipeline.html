@@ -57,7 +57,7 @@
 <div class="open"><h3><span class="badge open">미확인</span> 확인하지 않은 것</h3>
 <ul>
 <li>Natural 외 다른 9개 Custom Image와 복수 조명·고감도 조건의 펌웨어 1.12 실측</li>
-<li>Monochrome 필터 효과(<code>0x4041212C</code> 1..8번) 및 웜/쿨 조색, Cross Processing의 무작위 선택과 실기 JPEG 출력</li>
+<li>Monochrome 필터 효과(<code>0x4041212C</code> 1..8번) 및 웜/쿨 조색, Cross Processing의 실기 선택 빈도와 JPEG 출력</li>
 </ul></div>
 </div>
 
@@ -146,6 +146,22 @@
 <p><a href="../tools/check_cross_processing.py">검증 코드</a> · <a href="cross-processing.json">기종별 주소와 표 해시</a></p>
 <pre><code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code></pre>
 <p>두 기종의 표를 직접 비교하려면 <code>--k3iii-decoded</code>에 K-3 Mark III 2.20의 decoded.bin 경로도 지정합니다.</p>
+<h3 id="cross-selection">Cross Processing에서 무작위 설정을 만드는 과정</h3>
+<p>상위 함수 <code>0x024BB544</code>부터 실행하면 설정 블록 +0xC0의 값과 실제 선택 함수에 전달되는 번호가 한 칸씩 다릅니다. 앞의 프리셋 시험은 선택 함수에 직접 번호를 넣었고, 이번 시험은 상위 함수가 번호를 변환하는 과정부터 확인했습니다.</p>
+<div class="table-wrap"><table>
+<caption>보조 상태를 0으로 둔 PC 실행에서 확인한 분기</caption>
+<thead><tr><th scope="col">설정 +0xC0</th><th scope="col">선택 함수의 인수</th><th scope="col">동작</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>호출 없음</td><td>선택 단계를 건너뜀</td></tr>
+<tr><th scope="row">1</th><td>0</td><td>내부 레코드 다섯 개 중 하나를 쓰거나 새 조합을 생성</td></tr>
+<tr><th scope="row">2~4</th><td>1~3</td><td>위 표의 고정 프리셋 1~3을 선택</td></tr>
+<tr><th scope="row">5~8</th><td>4~7</td><td>촬영 문맥 +0x7A7C에 있는 설정을 복원</td></tr>
+</tbody></table></div>
+<p>외부 서비스 반환값의 하위 8비트에 100을 곱한 값이 난수 시드입니다. 원본의 난수 생성과 Box–Muller 변환을 그대로 실행했습니다. 세 번째 난수에서 얻은 정수에 대해 8, 9, 10, 11, 12 순서로 나누어떨어지는지 검사합니다. 첫 번째로 나누어떨어진 위치에 따라 내부 레코드가 결정되고, 모두 통과하지 못하면 모드와 조정값을 새로 만듭니다.</p>
+<p>하위 바이트를 0부터 255까지 한 번씩 넣었을 때 101건이 내부 레코드를 사용했고(순서대로 35·26·16·18·6건), 155건이 새 조합을 만들었습니다. 서로 다른 설정은 160종이었고 RGB 표 순열 여섯 가지가 모두 나왔습니다. R·G·B·Y 곡선 네 개를 한 묶음으로 세면 123종이었습니다. 기종 간 비교를 위해 <code>rgby_sha256_by_counter</code>에 입력별 곡선 해시를 남겼습니다. 상위 24비트를 바꾼 대조군에서도 256건 모두 같은 설정이 나왔습니다. 이 수치는 실기 촬영 빈도를 나타내지 않습니다.</p>
+<p>Python으로 다시 계산한 레코드 선택과 생성값을 원본 실행 결과와 대조했습니다. 원본이 만든 공통 감마에 선택된 표를 적용한 RGBY 262,144개 값이 일치했습니다. 이어서 256건의 촬영 문맥을 각각 입력 5~8로 다시 읽은 1,024건에서 모드·조정값 다섯 개·RGB 표 번호 세 개가 모두 복원됐습니다. 이 시험은 메모리 안의 변환을 다룹니다. 메뉴 항목과의 대응, 영구 저장, 실제 화상 처리와 JPEG 출력은 확인하지 않았습니다.</p>
+<p><a href="../tools/check_cross_selection.py">선택 검증 코드</a> · <a href="cross-selection.json">분기별 건수와 해시</a>. 입력 0~255 순으로 설정 블록의 +0x44, +0x10, +0x14, +0x84, +0x0C, +0x08 값과 R·G·B 표 번호를 각 1바이트로 묶었습니다. 곡선은 별도로 R·G·B·Y 순서로 256점씩 16비트 리틀 엔디언으로 해시했습니다.</p>
+<pre><code>python tools/check_cross_selection.py decoded.bin --compare analysis/cross-selection.json</code></pre>
 </section>
 
 <section id="math">
