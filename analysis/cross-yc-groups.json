@@ -1,0 +1,72 @@
+{
+  "scope": "Published model only. Effective menu candidates per color space. Mode 6 probe assumes fixed or injective controls. No measured dispatch, pixels or JPEG.",
+  "spaces": [
+    "srgb",
+    "adobergb"
+  ],
+  "pairs_per_space": {
+    "hue_hue": {
+      "pairs": 25,
+      "choices_per_pair": 81,
+      "equal_per_pair": 9
+    },
+    "hue_toning": {
+      "pairs": 7,
+      "choices_per_pair": 81,
+      "equal_per_pair": 1
+    },
+    "locked": {
+      "pairs": 20,
+      "choices_per_pair": 1,
+      "equal_per_pair": 1
+    },
+    "toning_toning": {
+      "pairs": 1,
+      "choices_per_pair": 81,
+      "equal_per_pair": 9
+    }
+  },
+  "shared_toning_choices_across_spaces": 1,
+  "mode6_probe": {
+    "settings": 17,
+    "pairs": 20,
+    "equal_pairs": {
+      "fixed": 20,
+      "+0x08": 8,
+      "+0x10": 2,
+      "+0x14": 1,
+      "two_distinct_fields": 0
+    },
+    "triples_checked": 1140,
+    "separating_triples": 16,
+    "minimum_inputs": 4,
+    "minimum_plans": 1,
+    "counters": [
+      56,
+      75,
+      84,
+      169
+    ],
+    "comparisons": [
+      [
+        56,
+        75
+      ],
+      [
+        56,
+        169
+      ],
+      [
+        75,
+        84
+      ]
+    ],
+    "equal_bits": {
+      "fixed": "111",
+      "+0x08": "100",
+      "+0x10": "010",
+      "+0x14": "001",
+      "two_distinct_fields": "000"
+    }
+  }
+}

@@ -195,6 +195,38 @@
 <p><a href="../tools/check_cross_matrix_groups.py">독립 계산 코드</a> · <a href="cross-matrix-groups.json">비교 건수와 반례</a> · <a href="../tests/test_cross_matrix_groups.py">검사 코드</a> · <a href="k3ii-color-tables.json">기존 색 행렬 자료</a></p>
 <pre><code>python tools/check_cross_matrix_groups.py --compare analysis/cross-matrix-groups.json
 python -m unittest discover -s tests -p 'test_cross_matrix_groups.py' -v</code></pre>
+
+<h3 id="cross-yc-groups">같은 RGBY에서 색조와 조색은 언제 구별되는가</h3>
+<p><strong>공개 기록과 모델 계산.</strong> 색조는 밝기와 색차를 나누는 행렬(<code>YC</code>)을 바꾸고, 조색은 색차에 더하는 두 값(<code>YCOF</code>)을 바꿉니다. 선택된 모드의 일반 메뉴 규칙을 적용하면 두 조정 방식의 결과가 겹치는 곳은 <strong>색조가 중립이고 조색이 꺼진 한 지점</strong>입니다. 예를 들어 입력 25와 170은 RGBY가 같지만 모드 7은 조색을, 모드 2는 색조를 바꿉니다. 두 설정에서 YC와 YCOF가 모두 같은 경우는 81가지 중 하나입니다.</p>
+<div class="table-wrap"><table>
+<caption>RGBY가 같은 53쌍에서 YC와 YCOF를 함께 비교한 결과. sRGB와 Adobe RGB에서 각각 같은 건수가 나왔습니다.</caption>
+<thead><tr><th scope="col">두 설정에서 바꿀 수 있는 값</th><th scope="col">설정 쌍</th><th scope="col">한 쌍당 일치 조합</th><th scope="col">일치 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">색조와 색조</th><td>25</td><td>9 / 81</td><td>같은 색조</td></tr>
+<tr><th scope="row">색조와 조색</th><td>7</td><td>1 / 81</td><td>색조 중립, 조색 끔</td></tr>
+<tr><th scope="row">조색과 조색</th><td>1</td><td>9 / 81</td><td>같은 조색</td></tr>
+<tr><th scope="row">모드 6끼리</th><td>20</td><td>1 / 1</td><td>둘 다 고정</td></tr>
+</tbody></table></div>
+<p>모드 5·7은 조색만, 모드 0~4·8·9는 색조만 아홉 단계로 조절하고 모드 6은 둘 다 고정하는 모델입니다. 색조 행렬과 변환 행렬의 곱을 독립 정수식으로 반올림하고 부호 있는 16비트로 해석한 뒤 13비트 범위로 제한했습니다. 조색은 공개된 14비트 단위의 두 값과 <a href="../tools/k3ii_color_engine.py">기존 엔진</a>의 10비트 단위 계산값을 16배 한 결과를 대조했습니다. 색공간 사이에서 조색 후보가 겹치는 경우도 조색을 껐을 때뿐입니다. 비교한 것은 매개변수이며 이 비율은 촬영 확률을 뜻하지 않습니다.</p>
+
+<h4>모드 6의 고정 여부를 검사할 최소 입력 네 개</h4>
+<p>같은 RGBY를 만드는 모드 6의 17개 설정에서 <strong>입력 56·75·84·169</strong>는 같은 묶음입니다. 이 네 입력으로 색 행렬(CC0)과 YC가 항상 고정되는지, 두 행렬이 어느 설정값에 따라 변하는지 시험할 수 있습니다. 아래는 <strong>앞으로 확인할 예측</strong>입니다. 공개 선택 모델의 조정값 중 키와 대비를 제외한 세 필드를 후보로 삼았습니다. 각 행렬이 고정되거나, 한 필드의 서로 다른 값마다 서로 다른 행렬을 만든다고 가정했습니다. 공개 모드 6 표에서 고정을 풀면 채도에 따른 CC0와 색조에 따른 YC 모두 아홉 인덱스의 결과가 서로 다릅니다.</p>
+<div class="table-wrap"><table>
+<caption>56과 75, 56과 169, 75와 84 순서로 비교합니다. 두 행렬이 모두 같으면 1, 하나라도 다르면 0입니다.</caption>
+<thead><tr><th scope="col">두 행렬에 쓰이는 가변 필드</th><th scope="col">20쌍 중 일치</th><th scope="col">세 비교의 예측</th></tr></thead>
+<tbody>
+<tr><th scope="row">없음</th><td>20</td><td><code>111</code></td></tr>
+<tr><th scope="row">+0x08만</th><td>8</td><td><code>100</code></td></tr>
+<tr><th scope="row">+0x10만</th><td>2</td><td><code>010</code></td></tr>
+<tr><th scope="row">+0x14만</th><td>1</td><td><code>001</code></td></tr>
+<tr><th scope="row">서로 다른 두 필드</th><td>0</td><td><code>000</code></td></tr>
+</tbody></table></div>
+<p>다섯 경우를 구별하려면 예·아니요 비교가 최소 세 번 필요합니다. 20쌍에서 세 쌍을 뽑는 1,140가지 중 16가지가 다섯 경우를 구별했습니다. 입력 네 개만 쓰는 방법은 위 한 가지였습니다. 별도로 입력 세 개를 고르는 680가지도 전부 검사했으며, 같은 RGBY 안에서 세 입력만으로는 다섯 경우를 구별할 수 없었습니다.</p>
+<p><strong>해석의 한계.</strong> <code>000</code>만으로는 두 필드의 종류나 순서를 알 수 없습니다. 한 필드만 쓰는 경우에도 어느 행렬이 변하는지, 두 행렬이 같은 필드를 쓰는지 알려면 CC0와 YC를 따로 비교해야 합니다. <code>111</code>은 고정값이 중립인지 알려 주지 않습니다. 여러 필드값이 한 인덱스로 합쳐지거나 다른 상태가 개입하면 예측이 겹칠 수 있습니다. 네 입력으로 실제 매핑을 확정할 수는 없습니다.</p>
+<p><strong>다음 검증.</strong> 이번에는 원본이 없어 공개 기록의 식별자만 대조했습니다. 원본 코드의 PC 재실행이나 새 정적 분석, 실기 확인은 하지 않았습니다. 원본의 SHA-256을 확인할 수 있을 때 같은 초기 상태와 색공간에서 위 네 입력을 각각 선택하고, <code>0x024C2598</code>과 <code>0x024C255C</code>의 실제 표·인덱스와 각 행렬의 아홉 값을 따로 대조한 뒤 20쌍 전체로 확대할 계획입니다. 조색 적용 여부와 모드 9의 표 선택, 픽셀 및 JPEG의 동등성은 미확인입니다.</p>
+<p><a href="../tools/check_cross_yc_groups.py">계산 및 탐색 코드</a> · <a href="cross-yc-groups.json">집계와 비교할 입력</a> · <a href="../tests/test_cross_yc_groups.py">독립 검사</a></p>
+<pre><code>python tools/check_cross_yc_groups.py --compare analysis/cross-yc-groups.json
+python -m unittest discover -s tests -p 'test_cross_yc_groups.py' -v</code></pre>
 </section>
 
 <section id="math">
