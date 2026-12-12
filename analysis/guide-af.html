@@ -147,7 +147,8 @@
 <tr><th scope="row">능력 바이트의 비트 6에 따라 구동 준비가 렌즈 명령 경로와 바디 드라이버 경로로 갈림</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-drive.html#drive">구동 분기</a></td></tr>
 <tr><th scope="row">능력 조회는 상태 비트가 켜져 있고 저장된 값이 0일 때만 실행됨</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-control.html#capability">요청 계산과 전달</a></td></tr>
 <tr><th scope="row">바디 경로의 요청값은 “정규화한 입력 − 차감값 + 보정값”. 0이나 음수면 전달하지 않고 크기에 따라 구간 0·1·2를 기록</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-control.html#body">요청 계산과 전달</a></td></tr>
-<tr><th scope="row">렌즈 경로의 요청값은 렌즈 명령 <code>0x8211</code>의 2바이트 응답</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-control.html#lens">요청 계산과 전달</a></td></tr>
+<tr><th scope="row">렌즈 경로에서 <code>0x8211</code> 조회 뒤 버퍼의 두 바이트를 읽어 요청값을 계산함</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-control.html#lens">요청 계산과 전달</a></td></tr>
+<tr><th scope="row">요청값 513은 전송 성공과 이전 값 재사용 모두에서 나올 수 있음</th><td><span class="badge model">모델</span></td><td><a href="af-control.html#response-reuse">능력 캐시와 응답 버퍼</a></td></tr>
 <tr><th scope="row">입력 카운터는 타이머 드라이버가 가리키는 레지스터에서 읽음</th><td><span class="badge ok">확인</span></td><td><a href="af-input.html#binding">카운터와 보정값</a></td></tr>
 <tr><th scope="row">보정값은 조건을 통과하면 카운터에서 40을 뺀 값(분기에 따라 카운터 그대로)으로 저장됨</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-input.html#producer">카운터와 보정값</a></td></tr>
 <tr><th scope="row">보정값 저장, 요청값 계산, 구동 준비 입구 도달이 같은 객체에서 이어짐</th><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="af-input.html#handoff">카운터와 보정값</a></td></tr>

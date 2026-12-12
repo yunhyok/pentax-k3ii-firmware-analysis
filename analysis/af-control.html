@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 이 문서가 따라가는 값</a></li><li><a href="#capability">능력 조회는 상태 비트와 저장된 값을 보고 결정합니다</a></li><li><a href="#body">바디 경로: 한 호출이 계산한 값을 다음 호출이 읽습니다</a></li><li><a href="#lens">렌즈 경로: 요청값은 렌즈 명령 0x8211의 응답에서 나옵니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 이 문서가 따라가는 값</a></li><li><a href="#capability">능력 조회는 상태 비트와 저장된 값을 보고 결정합니다</a></li><li><a href="#body">바디 경로: 한 호출이 계산한 값을 다음 호출이 읽습니다</a></li><li><a href="#lens">렌즈 경로에서 0x8211 조회 뒤 읽는 값</a></li><li><a href="#response-reuse">요청값 513만으로 전송 오류를 알 수 있을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -28,9 +28,10 @@
 <h2 data-toc="no">핵심 요약</h2>
 <ul>
 <li>렌즈 능력 조회는 항상 실행되지 않습니다. 상태 비트가 켜져 있고 저장된 능력 바이트가 0일 때만 렌즈에 묻고 그렇지 않으면 저장된 값을 그대로 씁니다.</li>
-<li>AF 코드는 <strong>16비트 요청값</strong>을 계산해 객체에 적어 두고 다음 호출이 그 값을 읽어 구동 준비 함수에 넘깁니다. 바디 경로에서는 입력값에서 차감값을 빼고 보정값을 더합니다. 렌즈 경로에서는 렌즈가 돌려준 2바이트 응답을 그대로 씁니다.</li>
+<li>AF 코드는 <strong>16비트 요청값</strong>을 계산해 객체에 적어 두고 다음 호출이 그 값을 읽어 구동 준비 함수에 넘깁니다. 바디 경로에서는 입력값에서 차감값을 빼고 보정값을 더합니다. 렌즈 경로에서는 응답 버퍼의 두 바이트를 부호 있는 수로 읽습니다.</li>
 <li>요청값이 0이거나 음수로 해석되면 구동 준비를 부르지 않습니다. 값의 크기에 따라 구간 번호 0·1·2가 정해집니다.</li>
 <li>원본 코드 실행 25건으로 확인했습니다. 입력은 모두 연구자가 넣었고 AF 센서가 이 입력을 만드는 과정과 실제 렌즈 움직임은 다루지 않았습니다.</li>
+<li><a href="#response-reuse">공개 기록을 대조한 모델</a>에서는 요청값 513만으로 새 응답과 이전 값 재사용을 구별할 수 없습니다.</li>
 </ul>
 </section>
 
@@ -90,7 +91,7 @@
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 234" role="img" aria-labelledby="dg-acq-title dg-acq-desc">
 <title id="dg-acq-title">능력 조회가 실행되는 조건과 결과</title>
-<desc id="dg-acq-desc">진입점 0x94DC4는 먼저 상태 바이트의 비트 6을 확인합니다. 꺼져 있으면 조회 없이 복귀합니다. 켜져 있으면 저장된 능력 바이트가 0인지 봅니다. 0이 아니면 기존 값을 쓰고 0x94E78로 이어집니다. 0이면 렌즈에 명령 0x8205로 1바이트를 요청합니다. 렌즈의 응답과 전송 상태는 연구자가 넣은 값입니다. 전송 상태가 0일 때만 응답을 저장하고, 그 뒤 응답의 비트 0에 따라 0x94E0C 또는 0x94E70으로 분기합니다.</desc>
+<desc id="dg-acq-desc">진입점 0x94DC4는 먼저 상태 바이트의 비트 6을 확인합니다. 꺼져 있으면 조회 없이 복귀합니다. 켜져 있으면 저장된 능력 바이트가 0인지 봅니다. 0이 아니면 기존 값을 쓰고 0x94E78로 이어집니다. 0이면 렌즈에 명령 0x8205로 1바이트를 요청합니다. 렌즈의 응답과 전송 상태는 연구자가 넣은 값입니다. 전송 상태가 0일 때만 응답을 저장하고, 성공한 경우 응답의 비트 0에 따라 0x94E0C 또는 0x94E70으로 분기합니다.</desc>
 <defs><marker id="dg-acq-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
 <marker id="dg-acq-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah model" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="b ok" x="8" y="30" width="160" height="66" rx="8"/>
@@ -116,7 +117,7 @@
 <text class="t" x="422" y="183">응답과 전송 상태</text>
 <text class="s" x="422" y="203">연구자가 넣은 값</text>
 <rect class="b" x="616" y="156" width="176" height="66" rx="8"/>
-<text class="t" x="628" y="183">응답 비트 0으로 분기</text>
+<text class="t" x="628" y="183">조회 뒤 비트 0 검사</text>
 <text class="s" x="628" y="203">0x94E0C 또는 0x94E70</text>
 
 <path class="e" d="M168 63H202" marker-end="url(#dg-acq-ah)"/>
@@ -136,7 +137,7 @@
 </figure>
 
 <p>함수 <code>0x94DC4</code>는 VA <code>0x40006064</code>가 가리키는 기록의 둘째 바이트에서 비트 6을 봅니다. 꺼져 있으면 아무것도 하지 않고 돌아갑니다. 켜져 있어도 <code>CLensKaf2+6</code>에 저장된 능력 바이트가 0이 아니면 그 값을 그대로 씁니다. 저장된 값이 0일 때만 명령 <code>0x8205</code>로 1바이트를 요청합니다.</p>
-<p>전송 상태가 0일 때만 응답을 능력 바이트에 기록합니다. 응답의 비트 0은 그 뒤의 초기화 분기를 가르고 비트 6은 <a href="af-drive.html#drive">바디·렌즈 구동 선택</a>을 가릅니다. 이 문서의 요청값 시험은 원본 조회 코드가 직접 기록한 능력 바이트 <code>0x80</code>(바디 경로)과 <code>0x40</code>(렌즈 경로)을 이어서 썼습니다. 능력 판정을 결과 상수로 바꿔치기하지 않았습니다.</p>
+<p>전송 상태가 0일 때만 응답을 능력 바이트에 기록합니다. 성공한 응답의 비트 0은 그 뒤의 초기화 분기를 가르고 저장된 값의 비트 6은 <a href="af-drive.html#drive">바디·렌즈 구동 선택</a>을 가릅니다. 이 문서의 요청값 시험은 원본 조회 코드가 직접 기록한 능력 바이트 <code>0x80</code>(바디 경로)과 <code>0x40</code>(렌즈 경로)을 이어서 썼습니다. 능력 판정을 결과 상수로 바꿔치기하지 않았습니다.</p>
 
 <div class="table-wrap"><table>
 <caption>능력 조회 8건</caption>
@@ -305,8 +306,8 @@
 </section>
 
 <section id="lens">
-<h2>렌즈 경로: 요청값은 렌즈 명령 0x8211의 응답에서 나옵니다</h2>
-<p class="takeaway">능력 비트 6이 켜진 경로에서는 카메라가 계산하지 않습니다. 렌즈에 물어서 받은 2바이트 값을 요청값으로 씁니다.</p>
+<h2>렌즈 경로에서 0x8211 조회 뒤 읽는 값</h2>
+<p class="takeaway">능력 비트 6이 켜진 경로에서는 렌즈에 조회한 뒤 버퍼의 두 바이트를 읽습니다. 버퍼가 갱신되지 않으면 이전 값이 계산에 쓰입니다.</p>
 <ol class="flow">
 <li class="model"><strong>렌즈에 조회</strong><span>함수 0x4E684가 명령 0x8211로 2바이트를 요청. 응답은 넣어 준 값</span></li>
 <li class="ok"><strong>값 읽기</strong><span>함수 0xB995C가 첫 바이트 × 256 + 둘째 바이트로 읽음</span></li>
@@ -335,6 +336,63 @@
 <li>근거는 <a href="af-control.json">af-control.json</a>의 <code>lens_control_cases</code>와 <code>lens_error_without_reply_write</code>입니다.</li>
 </ul>
 </details>
+</section>
+
+<section id="response-reuse">
+<h2>요청값 513만으로 전송 오류를 알 수 있을까</h2>
+<p class="takeaway"><span class="badge model">모델</span> <strong>요청값 513은 이전 값이 남아도, 같은 값이 새로 들어와도 나옵니다.</strong> 앞선 오류 시험에서는 연구자가 조회 직전에 <code>0x0201</code>을 넣었습니다. 직전 능력 조회의 렌즈 응답이 그대로 남았다는 가정으로는 513이 나오지 않습니다.</p>
+
+<h3>능력 캐시와 전송 버퍼는 따로 바뀝니다</h3>
+<p><code>CLensKaf2+6</code>은 구동 방식을 고를 때 읽는 능력 캐시입니다. <code>CLensSdm+4</code>부터는 전송할 때 쓰는 버퍼입니다. 두 검증기의 모의 전송 함수는 <code>0x8205</code> 조회 때 오류 7을 돌려주는 경우에도 버퍼 첫 바이트를 씁니다. 이때 캐시에는 이전 값이 남습니다. 반면 <code>0x8211</code> 오류 시험에서는 버퍼 두 바이트를 모두 그대로 두었습니다.</p>
+<p>같은 캐시 <code>0x40</code>에서도 <a href="#capability">능력 조회 함수</a>로 들어간 사례는 조회를 건너뛰고 <code>0x94E78</code>로 갔습니다. <a href="af-drive.html#drive">구동 분기 시험의 마지막 사례</a>는 그 판단을 지난 디스패처 <code>0x94204</code>에서 시작했습니다. 이때는 모의 응답 <code>0x00</code>과 오류 7을 받았고 캐시 <code>0x40</code>이 유지됐습니다. 두 경우 모두 렌즈 판정은 1입니다. 조회 여부를 알려면 호출 기록이나 진입점도 필요합니다.</p>
+
+<h3>빈 캐시에서 능력 조회의 성공과 오류를 구별하는 조건</h3>
+<p>상태 바이트가 <code>0x40</code>이고 캐시가 0일 때, 응답 <code>0x41</code>을 넣은 두 기록을 비교했습니다. 전송 상태 0에서는 <code>0x94E0C</code>, 오류 7에서는 <code>0x94E70</code>으로 갔습니다. 버퍼에 넣은 바이트의 비트 0만 보면 이 차이를 설명할 수 없습니다. 아래 모델은 <strong>조회 후 캐시의 비트 0</strong>으로 첫 분기를 예측합니다. 공개 사례와 모두 일치하지만 실제 검사 대상이 캐시인지, 같은 결과를 내는 다른 값인지는 미확인입니다.</p>
+<div class="table-wrap"><table>
+<caption>같은 응답 바이트를 넣고 전송 상태 0과 7만 바꿨을 때 두 결과가 달라지는 경우</caption>
+<thead><tr><th scope="col">관측한 값</th><th scope="col">성공과 오류가 구별되는 조건</th><th scope="col">256개 중</th></tr></thead>
+<tbody>
+<tr><th scope="row">바디·렌즈 판정</th><td>응답 비트 6이 켜짐</td><td class="n">128개</td></tr>
+<tr><th scope="row">판정과 첫 분기 도착점</th><td>비트 6 또는 비트 0이 켜짐</td><td class="n">192개</td></tr>
+<tr><th scope="row">캐시 전체</th><td>응답이 0이 아님</td><td class="n">255개</td></tr>
+</tbody></table></div>
+<p>성공해도 응답이 <code>0x00</code>이면 캐시는 0입니다. 실제 공개 기록에도 <code>0x00</code> 성공과 <code>0x41</code> 오류가 모두 조회 1회, 캐시 0, 판정 0, 도착점 <code>0x94E70</code>으로 남았습니다. 이 관측만으로는 두 결과가 같습니다.</p>
+
+<h3>능력 조회의 첫 바이트가 남아 있다면</h3>
+<p>같은 객체에서 <code>0x8205</code>가 성공해 렌즈 경로를 선택했고, 그 첫 바이트가 중간에 바뀌지 않았으며, 다음 <code>0x8211</code>이 두 바이트를 모두 갱신하지 않았다고 가정합니다. 앞서 쓴 한 바이트는 두 바이트를 읽을 때 상위 바이트가 됩니다. 하위 바이트는 어떤 값도 허용했습니다. <a href="#lens">위와 같은 계산 조건</a>에서 부호 있는 16비트 값이 음수이면 요청값은 0입니다.</p>
+<div class="table-wrap"><table>
+<caption>첫 바이트의 비트 6이 켜진 128가지와 하위 바이트 256가지를 조합한 결과</caption>
+<thead><tr><th scope="col">남은 상위 바이트</th><th scope="col">가능한 요청값</th><th scope="col">예</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>0x40</code>~<code>0x7F</code></th><td>16,384~32,767</td><td><code>0x40</code>이면 16,384~16,639</td></tr>
+<tr><th scope="row"><code>0xC0</code>~<code>0xFF</code></th><td>0</td><td><code>0xC0</code>이면 하위 바이트와 관계없이 0</td></tr>
+</tbody></table></div>
+<p>이 가정에서는 <strong>1~16,383을 모두 배제</strong>할 수 있습니다. 반대로 캐시가 이미 채워져 조회를 건너뛰면 버퍼 첫 바이트가 캐시와 같다는 근거가 없습니다. 구동 시험에서는 같은 버퍼에서 송신값도 읽었습니다. 캐시만 알고 버퍼는 모르는 모델에서는 이전 값 재사용만으로 0~32,767이 모두 가능합니다. 두 조회가 실제로 연달아 실행되거나 그 사이에 버퍼가 유지된다는 뜻은 아닙니다.</p>
+
+<h3>두 바이트 중 어디까지 바뀌었는지 확인하려면</h3>
+<p>이전 값 <code>0x0201</code>과 새 응답 후보 <code>0x0102</code>를 미리 알면 네 경우를 요청값 하나로 구별할 수 있습니다. 한 바이트만 쓰는 두 경우는 다음 시험을 위한 가정입니다.</p>
+<div class="table-wrap"><table>
+<caption>이전 값과 새 후보를 고정한 바이트별 비교</caption>
+<thead><tr><th scope="col">갱신 범위</th><th scope="col">읽은 값</th><th scope="col">요청값</th><th scope="col">근거</th></tr></thead>
+<tbody>
+<tr><th scope="row">갱신 없음</th><td><code>0x0201</code></td><td class="n">513</td><td>기존 오류 시험에서 관측</td></tr>
+<tr><th scope="row">상위만</th><td><code>0x0101</code></td><td class="n">257</td><td>모델</td></tr>
+<tr><th scope="row">하위만</th><td><code>0x0202</code></td><td class="n">514</td><td>모델</td></tr>
+<tr><th scope="row">둘 다</th><td><code>0x0102</code></td><td class="n">258</td><td>기존 성공 시험에서 관측</td></tr>
+</tbody></table></div>
+<p>네 값이 모두 다르려면 두 상위 바이트가 모두 128 미만이고 서로 달라야 하며 하위 바이트도 서로 달라야 합니다. 한쪽 상위 바이트가 128 이상이면 그 바이트를 쓰는 두 경우가 모두 0이 됩니다. 이전 값 <code>0x0201</code>을 고정하면 새 후보 65,536개 중 <strong>127 × 255 = 32,385개</strong>가 조건을 만족합니다.</p>
+<p>새 응답이 알려지지 않았다면 요청값 513은 <code>0x0201</code>을 다시 쓴 성공과도 일치합니다. 이전 요청값이 0이었다면 0 자체와 음수로 읽히는 32,768개를 합쳐 32,769개의 새 값이 같은 요청값 0을 만듭니다. 오류 여부와 갱신 범위를 따로 확인하려면 전송 반환값과 버퍼 쓰기 위치·길이를 함께 기록해야 합니다. 같은 값을 다시 쓰면 전후의 바이트 비교로도 쓰기 자체가 드러나지 않습니다.</p>
+
+<details class="evidence"><summary>공개 기록 17건과 모델의 범위</summary>
+<ul>
+<li><a href="af-control.json">af-control.json</a>의 능력 조회 8건·렌즈 요청 3건과 <a href="af-drive.json">af-drive.json</a>의 디스패처 직접 진입 6건을 대조했습니다. 두 기록의 버전·원본 해시 표기와 공통 분기 9곳의 목적지가 일치합니다. 잔량과 구동 준비 도달 여부는 공개된 렌즈 요청 3건에서만 대조했습니다.</li>
+<li><a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/e5bdf6e594ddb470baf1a94f0fbea2f1a95e122e/verify_af_control.py#L360-L369">모의 응답의 목적지와 바이트 순서</a>, <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/e5bdf6e594ddb470baf1a94f0fbea2f1a95e122e/verify_af_control.py#L529-L554">능력 획득 뒤 0x0201을 따로 기록한 부분</a>, <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/e5bdf6e594ddb470baf1a94f0fbea2f1a95e122e/verify_af_drive.py#L292-L306">구동 시험의 송수신 버퍼</a>, <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/e5bdf6e594ddb470baf1a94f0fbea2f1a95e122e/verify_af_drive.py#L319-L350">디스패처 진입과 전송 상태</a>를 기존 검증기에서 확인했습니다.</li>
+<li>이번 대조에서는 원본 파일이 없어 원본 해시 실측, 새 정적 분석, ARM 코드의 PC 재실행을 하지 못했습니다. 실기 시험도 하지 않았습니다. 실제 오류 시의 버퍼 변경, 다음 초기화 명령과의 순서, 모터 움직임은 미확인입니다.</li>
+</ul>
+</details>
+<p><a href="af-response.json">비교 결과와 범위</a> · <a href="../tools/check_af_response.py">재현 코드</a> · <a href="../tests/test_af_response.py">바이트별 독립 검산과 반례 시험</a></p>
+<pre><code>python tools/check_af_response.py --compare analysis/af-response.json
+python -m unittest discover -s tests -p 'test_af_response.py' -v</code></pre>
 </section>
 
 <section id="limits">
@@ -395,7 +453,7 @@ python verify_af_drive.py decoded.bin --emulate --compare analysis/af-drive.json
 <li><a href="hq-status.json">hq-status.json</a> — 연구 목표별 근거와 미해결 항목</li>
 <li>외부 자료: <a href="https://www.ricoh-imaging.co.jp/english/products/lens/suit_mount.html">리코 마운트별 호환표</a>(바디 구동과 렌즈 구동) · <a href="https://github.com/unicorn-engine/unicorn">Unicorn CPU 에뮬레이터</a></li>
 </ul>
-<p class="small muted">이 문서의 근거 스냅샷은 2026-11-08 기준입니다.</p>
+<p class="small muted">원본 코드 실행 기록은 2026-11-08 기준입니다.</p>
 </section>
 
 </main>

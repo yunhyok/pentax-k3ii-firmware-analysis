@@ -1,0 +1,106 @@
+{
+  "scope": "Published fixtures and conditional models only. No firmware or camera run. 0x8211 uses enabled signed big-endian calculation. The partial writes are hypotheses, not recorded outcomes. No drive behavior extrapolated.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_verifier_sha256": {
+    "verify_af_control.py": "5a607175771f16e579f0b52ab855858a4aa1f3e3a8750f91cc39420a5bdbc2fd",
+    "verify_af_drive.py": "8f7ffb549a8315064fca97baa0a6476e1f407c03540021276c28e4231d1524ce"
+  },
+  "checked": {
+    "shared_branch_sites": 9,
+    "acquisition_cases": 8,
+    "direct_dispatch_cases": 6,
+    "lens_request_cases": 3
+  },
+  "capability_0x8205": {
+    "scope": "0x94DC4, status byte 64, empty cache. Compare transport 0 and 7 for each injected byte. Model the first continuation by accepted bit 0.",
+    "reply_bytes_tested": 256,
+    "distinguishable_by": {
+      "predicate": 128,
+      "predicate_and_end": 192,
+      "cache": 255
+    }
+  },
+  "request_0x8211": {
+    "word_comparisons": [
+      {
+        "prior_word": 513,
+        "fresh_words_tested": 65536,
+        "full_and_no_write_same_request": 1,
+        "four_distinct_requests": 32385
+      },
+      {
+        "prior_word": 0,
+        "fresh_words_tested": 65536,
+        "full_and_no_write_same_request": 32769,
+        "four_distinct_requests": 32385
+      },
+      {
+        "prior_word": 65535,
+        "fresh_words_tested": 65536,
+        "full_and_no_write_same_request": 32769,
+        "four_distinct_requests": 0
+      }
+    ],
+    "byte_example": {
+      "prior": 513,
+      "candidate": 258,
+      "requests_by_write": {
+        "neither": 513,
+        "high_only": 257,
+        "low_only": 514,
+        "both": 258
+      }
+    },
+    "no_write": {
+      "assumption": "Same CLensSdm+4 buffer. With fresh successful 0x8205 and bit 6 set, retain its byte as high byte until 0x8211, low byte unknown. A cache hit alone imposes no buffer constraint in this model.",
+      "unknown_prior_word": {
+        "words": 65536,
+        "zero_requests": 32769,
+        "distinct_requests": 32768,
+        "inclusive_request_ranges": [
+          [
+            0,
+            32767
+          ]
+        ]
+      },
+      "fresh_lens_capability": {
+        "words": 32768,
+        "zero_requests": 16384,
+        "distinct_requests": 16385,
+        "inclusive_request_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            16384,
+            32767
+          ]
+        ]
+      },
+      "fresh_0x40": {
+        "words": 256,
+        "zero_requests": 0,
+        "distinct_requests": 256,
+        "inclusive_request_ranges": [
+          [
+            16384,
+            16639
+          ]
+        ]
+      },
+      "fresh_0xc0": {
+        "words": 256,
+        "zero_requests": 256,
+        "distinct_requests": 1,
+        "inclusive_request_ranges": [
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}
