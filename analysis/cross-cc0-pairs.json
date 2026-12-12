@@ -1,0 +1,352 @@
+{
+  "scope": "Public model only, modes 0..9. Separate indices 0..8 per input and hypothesis except equal_index tests. Closed intervals for factors 1..65535. Zero yields all zeros. Unknown case shares one factor and space within each hypothesis, possibly different between hypotheses. Count ordered (selected, initial) factor pairs once per space combination. No measured dispatch, pixels or JPEG.",
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "controls": {
+    "selected_descriptors": {
+      "23": 0,
+      "153": 4,
+      "72": 0,
+      "171": 5,
+      "34": 8,
+      "158": 4
+    },
+    "same_rgby_4_8": [
+      [
+        34,
+        158
+      ]
+    ]
+  },
+  "fixed_positive_factor_and_space": {
+    "sRGB": {
+      "all_disjoint": [
+        [
+          6,
+          7523
+        ],
+        [
+          7527,
+          7956
+        ],
+        [
+          62028,
+          62765
+        ],
+        [
+          64498,
+          64936
+        ],
+        [
+          65383,
+          65481
+        ]
+      ],
+      "initial_disjoint": [
+        [
+          4,
+          51996
+        ],
+        [
+          53976,
+          65535
+        ]
+      ],
+      "selected_4_8_overlap": [],
+      "initial_vs_4_overlap": [],
+      "initial_vs_5_overlap": [],
+      "initial_vs_8_overlap": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "initial_vs_4_equal_index_overlap": [],
+      "initial_vs_5_equal_index_overlap": [],
+      "initial_vs_8_equal_index_overlap": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "Adobe RGB": {
+      "all_disjoint": [
+        [
+          7,
+          3912
+        ]
+      ],
+      "initial_disjoint": [
+        [
+          5,
+          8991
+        ],
+        [
+          47623,
+          48227
+        ],
+        [
+          49202,
+          50064
+        ],
+        [
+          50597,
+          50891
+        ]
+      ],
+      "selected_4_8_overlap": [],
+      "initial_vs_4_overlap": [
+        [
+          8992,
+          10723
+        ],
+        [
+          12072,
+          14133
+        ]
+      ],
+      "initial_vs_5_overlap": [
+        [
+          1,
+          1
+        ],
+        [
+          52299,
+          52415
+        ],
+        [
+          55687,
+          59317
+        ]
+      ],
+      "initial_vs_8_overlap": [
+        [
+          1,
+          3
+        ]
+      ],
+      "initial_vs_4_equal_index_overlap": [
+        [
+          8992,
+          9301
+        ]
+      ],
+      "initial_vs_5_equal_index_overlap": [],
+      "initial_vs_8_equal_index_overlap": [
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "unknown_positive_factor_and_space": [
+    {
+      "initial_space": "sRGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        5
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "sRGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        5,
+        0
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "sRGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        8
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        5
+      ],
+      "factor_pairs": 122178496,
+      "example_selected_initial": [
+        26684,
+        36048
+      ]
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        5,
+        0
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "sRGB",
+      "selected_descriptors": [
+        4,
+        8
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "sRGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        5
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "sRGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        5,
+        0
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "sRGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        8
+      ],
+      "factor_pairs": 0
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        5
+      ],
+      "factor_pairs": 1486377,
+      "example_selected_initial": [
+        6881,
+        29128
+      ]
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        5,
+        0
+      ],
+      "factor_pairs": 742201,
+      "example_selected_initial": [
+        25334,
+        36048
+      ]
+    },
+    {
+      "initial_space": "Adobe RGB",
+      "selected_space": "Adobe RGB",
+      "selected_descriptors": [
+        4,
+        8
+      ],
+      "factor_pairs": 0
+    }
+  ],
+  "adobe_rgb_counterexamples": [
+    {
+      "selected_factor": 1,
+      "initial_factor": 1,
+      "descriptors": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "selected_factor": 6881,
+      "initial_factor": 29128,
+      "descriptors": [
+        4,
+        5
+      ]
+    },
+    {
+      "selected_factor": 7157,
+      "initial_factor": 29128,
+      "descriptors": [
+        1,
+        4
+      ]
+    },
+    {
+      "selected_factor": 7268,
+      "initial_factor": 29128,
+      "descriptors": [
+        2,
+        4
+      ]
+    },
+    {
+      "selected_factor": 7789,
+      "initial_factor": 8992,
+      "descriptors": [
+        3,
+        4
+      ]
+    },
+    {
+      "selected_factor": 8988,
+      "initial_factor": 8992,
+      "descriptors": [
+        0,
+        4
+      ]
+    },
+    {
+      "selected_factor": 12768,
+      "initial_factor": 12241,
+      "descriptors": [
+        4,
+        10
+      ]
+    },
+    {
+      "selected_factor": 18559,
+      "initial_factor": 22429,
+      "descriptors": [
+        4,
+        9
+      ]
+    }
+  ],
+  "pairs_without_adobe_rgb_counterexample": [
+    [
+      4,
+      8
+    ]
+  ]
+}

@@ -41,6 +41,8 @@
 
 [세 행에 모두 제한값이 있을 때도 CC0를 구별할 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-limits)를 16비트 배율 전체에서 검증했습니다. 공개 모델의 배율 9~743에서는 표·채도 인덱스·색공간·배율을 모두 구별할 수 있습니다. 744와 745에서 같은 표의 출력이 겹치지만, 초기 표를 썼는지는 5~3,557에서 구별할 수 있습니다.
 
+[공통 배율과 색공간을 몰라도 두 가설을 가르는 입력 34와 158](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-pairs)을 찾았습니다. 공개 모델에서 두 입력의 RGBY는 같습니다. 두 입력이 같은 양수 배율과 색공간을 쓴다면 두 CC0를 함께 보고 초기 표를 유지했는지 선택된 모드의 표를 썼는지 구별할 수 있습니다. 실제 전달값은 미확인입니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
