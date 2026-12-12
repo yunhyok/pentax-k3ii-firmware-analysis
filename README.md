@@ -55,6 +55,8 @@
 
 [렌즈 AF 요청값 513만으로 전송 오류를 알 수 있을까](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/af-control.html#response-reuse)를 공개 기록 17건과 모델로 검증했습니다. 이전 값 `0x0201`이 남아도 같은 값이 새로 들어와도 요청값은 513입니다. 다만 렌즈 경로를 고른 능력 응답이 버퍼 첫 바이트에 그대로 남고 다음 조회가 버퍼를 갱신하지 않으면 요청값은 0 또는 16,384~32,767로 제한됩니다.
 
+[렌즈 구동 시험의 송신 버퍼와 다음 AF 요청](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/af-drive.html#shared-buffer)을 비교했습니다. 송신값 `03 45`를 그대로 읽으면 837, 최대 한 자리만 달라진다면 가능한 요청값은 384개입니다. 258과 513은 두 자리 모두 달라져야 나옵니다. 구동 시험에서 다섯 포인터가 한 객체를 가리켜 값의 출처는 구별되지 않았고, 송신 뒤 다음 조회까지의 호출 순서도 미확인입니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
@@ -131,6 +133,7 @@ python verify_af_control.py .private/decoded/decoded.bin --emulate --compare ana
 python verify_af_input.py .private/decoded/decoded.bin --compare analysis/af-input.json
 python tools/check_af_request.py --compare analysis/af-request.json
 python tools/check_af_response.py --compare analysis/af-response.json
+python tools/check_af_buffer.py --compare analysis/af-buffer.json
 python verify_installation.py .private/decoded/decoded.bin --emulate --compare analysis/installation.json
 python verify_ui_resources.py .private/decoded/decoded.bin --compare analysis/ui-resources.json
 python verify_color_ui.py .private/decoded/decoded.bin --compare analysis/color-ui.json

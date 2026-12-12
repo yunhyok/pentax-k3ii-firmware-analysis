@@ -1,0 +1,87 @@
+{
+  "scope": "Public records and conditional calculations only. No firmware or camera run.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_verifier_sha256": {
+    "verify_af_drive.py": "8f7ffb549a8315064fca97baa0a6476e1f407c03540021276c28e4231d1524ce",
+    "verify_af_control.py": "5a607175771f16e579f0b52ab855858a4aa1f3e3a8750f91cc39420a5bdbc2fd"
+  },
+  "fixture_calls": {
+    "transfer_pointer": "sdm+4",
+    "drive_seed": "position+0x9e = 0x0345",
+    "drive_prepare_arg": 5,
+    "drive_stop_offset": "0x4e0f8"
+  },
+  "observed": {
+    "drive_lens_cases": 3,
+    "drive_outbound_bytes": [
+      [
+        0
+      ],
+      [
+        3,
+        69
+      ]
+    ],
+    "control_lens_cases": 3,
+    "control_positive_prepare_arg": 8,
+    "control_positive_stop_offset": "0x52e98",
+    "control_zero_stop_va": "0x2350",
+    "control_requests": [
+      258,
+      0,
+      513
+    ],
+    "initialization_cases": 8,
+    "initialization_0x41_success_stop_offset": "0x94e0c",
+    "static_dispatch_site": "0x94e14",
+    "static_dispatch_command": null
+  },
+  "control_targets_for_drive_position_links": {
+    "motor+0x14": "position",
+    "motor+0x18": "pulse",
+    "comm+0x1c": null,
+    "comm+0x20": "position",
+    "comm+0x24": "pulse"
+  },
+  "source_model": {
+    "assumption": "Synthetic direct byte copies from +0x9e, high and low sources chosen independently. No claim that firmware reads these paths.",
+    "ordered_pairs": 25,
+    "distinct_words_shared_object": 1,
+    "hypothetical_split_markers": {
+      "motor+0x14": "0x0111",
+      "motor+0x18": "0x0222",
+      "comm+0x1c": "0x0333",
+      "comm+0x20": "0x0444",
+      "comm+0x24": "0x0555"
+    },
+    "distinct_words_split_objects": 25,
+    "constant_0x0345_matches_split": false
+  },
+  "reuse_model": {
+    "assumption": "Same buffer at a hypothetical later 0x8211 with no reply update, enabled signed big-endian calculation. No inter-probe order inferred.",
+    "0x8920_observed_byte_only": {
+      "unknown_low_byte": true,
+      "request_range": [
+        0,
+        255
+      ]
+    },
+    "0x8900_unchanged_request": 837,
+    "0x8900_distinct_requests_allowing_changes": {
+      "high_byte_only": 129,
+      "low_byte_only": 256,
+      "at_most_one_byte": 384,
+      "unrestricted": 32768
+    },
+    "0x8900_requests_by_minimum_changed_positions": {
+      "0": 1,
+      "1": 383,
+      "2": 32384
+    },
+    "0x8900_minimum_for_control_requests": {
+      "258": 2,
+      "0": 1,
+      "513": 2
+    }
+  }
+}
