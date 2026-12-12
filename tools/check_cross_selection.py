@@ -58,7 +58,7 @@ def choose(counter):
     return 0x0C, fields + rgb
 
 
-def replay(decoded):
+def replay(decoded, *, observe_curves=None):
     import unicorn
     import k3ii_tuning_emulator as fw
 
@@ -139,6 +139,8 @@ def replay(decoded):
         e._call(SPLIT, e.TONE_OBJ)
         actual = e.read_mem(e.TONE_OBJ + 0x1820C, 1024, "H")
         require(actual == sum(expected, []), f"RGBY at counter {value}")
+        if observe_curves is not None:
+            observe_curves(row, common, actual)
         settings.update(bytes(row))
         packed = struct.pack("<1024H", *actual)
         curves.update(packed)

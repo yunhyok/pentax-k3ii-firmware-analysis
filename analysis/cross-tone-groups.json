@@ -1,0 +1,40 @@
+{
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "observed": {
+    "counters": 256,
+    "regular": {
+      "settings": 143,
+      "common": 45,
+      "rgby": 117,
+      "group_size_histogram": {
+        "1": 97,
+        "2": 15,
+        "3": 4,
+        "4": 1
+      }
+    },
+    "reversal": {
+      "settings": 17,
+      "common": 1,
+      "rgby": 6,
+      "group_size_histogram": {
+        "2": 4,
+        "4": 1,
+        "5": 1
+      }
+    }
+  },
+  "grid": {
+    "tone_cases": 450,
+    "split_cases": 2700,
+    "distinct_common": 46,
+    "distinct_rgby": 276,
+    "distinct_expanded": 276,
+    "common_values": 115200,
+    "rgby_values": 2764800,
+    "expanded_values": 13824000,
+    "outputs_sha256": "ca14db84b467c77cbb4676cc684ff075734d626f1add4d1680b3dc3b350c966b"
+  },
+  "scope": "Gain 0x2000, highlight correction off, highlight and shadow neutral. Synthetic permutations are independent of selector reachability. No matrix, pixel, JPEG or hardware equivalence claimed."
+}
