@@ -45,6 +45,8 @@
 
 [두 입력의 배율 차이가 어느 정도까지 허용되는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-drift)도 검증했습니다. 각 가설에서 색공간을 유지하고 입력 34와 158의 양수 배율 차이가 2,585 이하면 구별됩니다. 2,586에서 첫 반례가 나옵니다. 입력별 배율을 두 가설에 똑같이 적용하면 8,988까지 구별됩니다. 공개 모델에서 얻은 경계입니다.
 
+[게인을 유지하고 배수 선택값을 바꾸는 경우](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-gain)도 비교했습니다. 입력 34와 158의 양수 배율과 가설별 공통 색공간을 가정하면, 두 입력의 배수 선택값을 알 때는 게인을 몰라도 구별됩니다. 게인만 알 때는 54,018~55,346에서 두 가설이 같은 CC0 쌍을 만들 수 있습니다. 실제 전달값은 미확인입니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.

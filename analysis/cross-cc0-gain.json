@@ -1,0 +1,413 @@
+{
+  "scope": "Public model only. Inputs [34,158], descriptors [8,4] selected vs [0,0] initial. One u16 gain and color space per hypothesis. Selectors and indices independent at each input unless constrained. Selector 2 includes the fallback multiplier. Count distinct ordered CC0 pairs. Zero34 and zero158 mean only that factor is zero. No observed dispatch, reachability, camera pixels or JPEG.",
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "by_space": [
+    {
+      "selected": "sRGB",
+      "initial": "sRGB",
+      "matrix_pairs": {
+        "positive": 0,
+        "zero34": 0,
+        "zero158": 2,
+        "both_zero": 1
+      }
+    },
+    {
+      "selected": "sRGB",
+      "initial": "Adobe RGB",
+      "matrix_pairs": {
+        "positive": 0,
+        "zero34": 0,
+        "zero158": 1,
+        "both_zero": 1
+      }
+    },
+    {
+      "selected": "Adobe RGB",
+      "initial": "sRGB",
+      "matrix_pairs": {
+        "positive": 0,
+        "zero34": 0,
+        "zero158": 1,
+        "both_zero": 1
+      }
+    },
+    {
+      "selected": "Adobe RGB",
+      "initial": "Adobe RGB",
+      "matrix_pairs": {
+        "positive": 123,
+        "zero34": 0,
+        "zero158": 3,
+        "both_zero": 1
+      }
+    }
+  ],
+  "positive": {
+    "allow_unchanged": {
+      "matrix_pairs": {
+        "any": 123,
+        "same_selector34": 102,
+        "same_selector158": 3,
+        "same_selectors": 0,
+        "same_gain": 1
+      },
+      "selector_patterns": 21,
+      "unchanged_initial_classes": [
+        3,
+        4
+      ],
+      "selected_selectors": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "same_gain_intervals": [
+        {
+          "selected": [
+            4,
+            0
+          ],
+          "initial": [
+            3,
+            0
+          ],
+          "gains": [
+            [
+              54018,
+              55346
+            ]
+          ]
+        },
+        {
+          "selected": [
+            4,
+            3
+          ],
+          "initial": [
+            3,
+            0
+          ],
+          "gains": [
+            [
+              54380,
+              55346
+            ]
+          ]
+        }
+      ]
+    },
+    "require_change_in_both": {
+      "matrix_pairs": {
+        "any": 123,
+        "same_selector34": 100,
+        "same_selector158": 3,
+        "same_selectors": 0,
+        "same_gain": 1
+      },
+      "selector_patterns": 17,
+      "unchanged_initial_classes": [],
+      "selected_selectors": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "same_gain_intervals": [
+        {
+          "selected": [
+            4,
+            0
+          ],
+          "initial": [
+            3,
+            0
+          ],
+          "gains": [
+            [
+              54018,
+              55346
+            ]
+          ]
+        },
+        {
+          "selected": [
+            4,
+            3
+          ],
+          "initial": [
+            3,
+            0
+          ],
+          "gains": [
+            [
+              54380,
+              55346
+            ]
+          ]
+        }
+      ]
+    },
+    "sorted_pairs_le_i16_sha256": "1bf03e62168fd0b3215308af4000c940a68bc2fcf979ee79ac54d087570246e9",
+    "first_matrices_adobe_rgb": [
+      {
+        "cc0": [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048
+        ],
+        "indices": {
+          "selected": [
+            5
+          ],
+          "initial": [
+            8
+          ]
+        }
+      },
+      {
+        "cc0": [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        "indices": {
+          "selected": [
+            4
+          ],
+          "initial": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "cc0": [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        "indices": {
+          "selected": [
+            4
+          ],
+          "initial": [
+            6
+          ]
+        }
+      }
+    ],
+    "minimum_selected_gain": 49582,
+    "minimum_max_gain": {
+      "cc0": [
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        [
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048
+        ]
+      ],
+      "selected": {
+        "space": "Adobe RGB",
+        "gain": 49582,
+        "selectors": [
+          4,
+          0
+        ],
+        "factors": [
+          49582,
+          12395
+        ],
+        "indices": [
+          4,
+          5
+        ]
+      },
+      "initial": {
+        "space": "Adobe RGB",
+        "gain": 38192,
+        "selectors": [
+          4,
+          1
+        ],
+        "factors": [
+          38192,
+          13576
+        ],
+        "indices": [
+          6,
+          8
+        ]
+      }
+    },
+    "minimum_same_gain": {
+      "cc0": [
+        [
+          2047,
+          -2048,
+          -2048,
+          -2048,
+          2047,
+          -2048,
+          -2048,
+          2047,
+          -2048
+        ],
+        [
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048,
+          -2048
+        ]
+      ],
+      "selected": {
+        "space": "Adobe RGB",
+        "gain": 54018,
+        "selectors": [
+          4,
+          0
+        ],
+        "factors": [
+          54018,
+          13504
+        ],
+        "indices": [
+          4,
+          5
+        ]
+      },
+      "initial": {
+        "space": "Adobe RGB",
+        "gain": 54018,
+        "selectors": [
+          3,
+          0
+        ],
+        "factors": [
+          38192,
+          13504
+        ],
+        "indices": [
+          6,
+          8
+        ]
+      }
+    }
+  },
+  "zero158_same_settings": {
+    "cc0": [
+      [
+        2,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "selected": {
+      "space": "sRGB",
+      "gain": 1,
+      "selectors": [
+        4,
+        0
+      ],
+      "factors": [
+        1,
+        0
+      ],
+      "indices": [
+        0,
+        0
+      ]
+    },
+    "initial": {
+      "space": "sRGB",
+      "gain": 1,
+      "selectors": [
+        4,
+        0
+      ],
+      "factors": [
+        1,
+        0
+      ],
+      "indices": [
+        0,
+        0
+      ]
+    }
+  }
+}
