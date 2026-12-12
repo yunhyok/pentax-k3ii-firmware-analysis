@@ -248,6 +248,36 @@ python -m unittest discover -s tests -p 'test_cross_yc_groups.py' -v</code></pre
 <p><a href="../tools/check_cross_mode6.py">열거와 최소 입력 탐색 코드</a> · <a href="cross-mode6.json">집계와 재현 입력</a> · <a href="../tests/test_cross_mode6.py">독립 검사</a></p>
 <pre><code>python tools/check_cross_mode6.py --compare analysis/cross-mode6.json
 python -m unittest discover -s tests -p 'test_cross_mode6.py' -v</code></pre>
+
+<h3 id="cross-mode9">모드 9의 초기 색 행렬 표를 계속 썼는지 구별할 수 있는가</h3>
+<p><strong>공개 모델에서는 무작위 입력 256개 중 211개로 두 가설을 구별할 수 있습니다.</strong> 처음 선택한 Cross Processing의 표 <code>Desc[0]</code>을 유지하는 경우와, 선택 후 <code>+0x44</code>에 적힌 모드에 맞춰 표를 바꾸는 경우를 비교했습니다. 모델의 배율이 9~394일 때 CC0 아홉 값을 확보하면 두 가설을 대조할 수 있습니다. 실제로 어느 쪽이 실행되는지는 아직 모릅니다.</p>
+<p><a href="../tools/k3ii_tuning_emulator.py">기존 PC 시험</a>의 <code>make</code>는 모드 0과 9에 같은 <code>Desc[0]</code>을 직접 지정합니다. <a href="k3ii-color-engine-checks.json">8,361건의 비교</a>에서도 모드 9는 제외됐습니다. 같은 표·인덱스·색공간·배율이면 두 모드의 CC0가 같으므로, 행렬만으로는 어떤 모드가 그 표를 선택했는지 알 수 없습니다.</p>
+<p><a href="cross-selection.json">입력별 공개 기록</a>에서 모드 0은 32건, 9는 13건입니다. 두 가설 모두 이 45건에는 같은 표를 예측합니다. 나머지 211건은 모드 1~8이라 두 가설의 표가 다릅니다. 반복된 내부 레코드는 한 번만 세면 전체 설정 160종 중 130종에서 표가 갈립니다. 아래 두 쌍은 서로 다른 조건을 맞춘 후속 검증 후보입니다.</p>
+<div class="table-wrap"><table>
+<caption>처음부터 <code>Desc[0]</code>을 유지한다면 네 입력 모두 같은 표를 씁니다. 표가 같아도 인덱스와 배율이 다르면 행렬이 달라질 수 있습니다.</caption>
+<thead><tr><th scope="col">입력</th><th scope="col">선택된 모드</th><th scope="col">모드를 따라갈 때의 표</th><th scope="col">같은 조건과 다른 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">23 · 153</th><td>9 · 4</td><td><code>Desc[0]</code> · <code>Desc[4]</code></td><td>조정값 다섯 개가 같습니다. RGB 표 순서와 RGBY 곡선은 다릅니다.</td></tr>
+<tr><th scope="row">72 · 171</th><td>9 · 8</td><td><code>Desc[0]</code> · <code>Desc[5]</code></td><td>RGBY 곡선은 같습니다. <code>+0x08</code>·<code>+0x10</code>·<code>+0x14</code>의 값은 모두 다릅니다.</td></tr>
+</tbody></table></div>
+<p>23·153은 새로 생성된 155건 가운데 한쪽이 모드 9이고 다른 쪽이 다른 모드이면서 다섯 조정값이 모두 같은 유일한 쌍입니다. 두 쌍 모두 행렬이 다른지만 비교해서는 원인을 가릴 수 없습니다. 각 입력에서 관측한 CC0를 따로 해석해 표를 찾아야 합니다.</p>
+
+<h4>배율을 모를 때 CC0에서 표를 찾는 방법</h4>
+<p><a href="pipeline-analysis.html#matrix">ISP의 정수 계산</a>은 대각 성분을 조정해 각 행의 합을 배율 <var>f</var>의 두 배로 맞춥니다. 여기서 <var>f</var>는 게인과 배수로 계산한 16비트 정수입니다. 한 행의 세 값이 모두 −2,048보다 크고 2,047보다 작다면 그 행에는 값의 범위를 제한한 영향이 없습니다. 행 합을 65,536으로 나눈 나머지가 <code>2 × f</code>의 나머지와 같습니다. 예를 들어 합이 256이면 <var>f</var> 후보는 <strong>128과 32,896</strong>입니다. 둘 중 하나를 미리 버리면 16비트 연산에서 생기는 중복을 놓칠 수 있습니다.</p>
+<p>두 배율마다 모드 0~9의 서로 다른 표 9개, 채도 인덱스 0~8, sRGB와 Adobe RGB를 조합해 162개씩 계산하고 아홉 칸을 모두 비교했습니다. 모드 6도 고정을 풀어 아홉 인덱스를 전부 포함했습니다. 이 후보 범위와 16비트 배율은 모델에서 둔 조건입니다. 카메라에서 모든 조합에 도달할 수 있는지는 확인하지 않았습니다.</p>
+<div class="table-wrap"><table>
+<caption>행 합과 CC0 전체로 구별이 보장되는 연속 구간. 위 두 행은 <code>Desc[0]</code>에서 생성한 CC0에만 적용합니다.</caption>
+<thead><tr><th scope="col">구별할 대상</th><th scope="col">배율 <var>f</var></th><th scope="col">구간 바로 아래의 반례 (Adobe RGB)</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>Desc[0]</code>으로 만든 결과를 다른 표의 결과와 구별</th><td>5~522</td><td>4에서 모드 0의 인덱스 2와 모드 6의 인덱스 1이 같습니다.</td></tr>
+<tr><th scope="row"><code>Desc[0]</code>을 쓴 경우 표·인덱스·색공간·배율</th><td>6~522</td><td>5에서 이 표의 인덱스 0과 1이 같습니다.</td></tr>
+<tr><th scope="row">아홉 표 전체에서 표·인덱스·색공간·배율</th><td>9~394</td><td>8에서 모드 7의 인덱스 0과 1이 같습니다.</td></tr>
+</tbody></table></div>
+<p>배율 395에서 모드 8, 523에서 모드 0·9의 sRGB 인덱스 8이 각각 처음으로 세 행 모두에서 제한값에 닿습니다. 이때는 위 방법으로 배율 후보를 두 개로 줄일 수 없습니다. 더 높은 배율에서 다른 표와 결과가 같아진다는 뜻은 아닙니다.</p>
+<p><strong>근거와 다음 검증.</strong> <a href="isp-paths.json">공개 연산 규칙</a>과 <a href="../verify_isp_numeric.py">기존 합성 시험의 생성 조건</a>으로 계수를 다시 계산해 <a href="isp-numeric.json">기존 PC 실행 기록</a> 10건과 모두 일치했습니다. 원본이 없어 새 바이너리 정적 분석, 원본 코드의 PC 재실행, 실기 확인은 하지 않았습니다. 원본 해시를 확인할 수 있을 때 23·153과 72·171에서 <code>0x024C2598</code>의 실제 표 주소·인덱스, 객체 <code>+0x210</code>의 게인과 <code>+0x212</code>의 배수 선택값, CC0를 함께 대조해야 합니다. 이 비교만으로 실제 픽셀과 JPEG의 동등성을 판단할 수 없습니다.</p>
+<p><a href="../tools/check_cross_mode9.py">계산과 역산 코드</a> · <a href="cross-mode9.json">구별 범위와 검증 후보</a> · <a href="../tests/test_cross_mode9.py">경계·반례 검사</a></p>
+<pre><code>python tools/check_cross_mode9.py --compare analysis/cross-mode9.json
+python -m unittest discover -s tests -p 'test_cross_mode9.py' -v</code></pre>
 </section>
 
 <section id="math">

@@ -37,6 +37,8 @@
 
 [모드 6에서 CC0와 YC를 따로 비교할 때의 한계](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-mode6)를 검증했습니다. 한 행렬이 한 필드에만 의존하고 여러 값이 같은 행렬을 만들 수 있다면, 17개 입력 중 117만 다른 경우는 두 필드로 똑같이 설명됩니다. 공개 모델에서 RGBY 묶음을 넘어 비교하면 13개 입력으로 전체 17개와 같은 구별력을 얻습니다.
 
+[모드 9의 초기 표를 유지하는지 구별할 조건](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-mode9)을 공개 모델로 검증했습니다. 무작위 입력 256개 중 211개에서 초기 표 유지와 선택된 모드의 표 사용은 서로 다른 표를 예측합니다. 모델의 배율이 9~394이면 CC0로 표·채도 인덱스·색공간·배율을 구별할 수 있습니다. 같은 표를 쓰는 모드 0과 9는 행렬만으로 구별할 수 없습니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
