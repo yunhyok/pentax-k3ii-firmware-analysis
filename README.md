@@ -49,6 +49,8 @@
 
 [같은 RGBY 묶음의 입력 12와 92를 더한 결과](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-quartet), 공개 모델에서 34·158의 중복 관측 123쌍 모두에 네 입력까지 겹치는 예가 있었습니다. 양수 배율과 가설별 공통 게인·색공간을 가정하면, 34·158·92의 CC0와 34·92의 배수 선택값을 함께 알 때는 두 가설 중 많아야 하나가 남습니다.
 
+[다른 RGBY 묶음까지 아홉 표를 모두 비교](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-all)했습니다. 공개 모델에서 가설별로 게인과 색공간을 유지해도, 양수 배율을 만드는 배수 선택값과 채도 인덱스를 입력마다 따로 허용하면 256개 입력 전체에서 두 가설의 CC0가 겹치는 반례가 있습니다. 모드별 표를 쓸 때 Reversal Film의 채도 인덱스가 중립으로 고정된다고 가정하면 입력 4·158만으로 구별됩니다. 실제 고정 여부는 미확인입니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
