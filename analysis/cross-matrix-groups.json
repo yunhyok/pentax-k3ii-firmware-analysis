@@ -1,0 +1,76 @@
+{
+  "scope": "Published RGBY hashes and model only. Assumes selected-mode CC0 tables. No observed matrix dispatch, pixel, JPEG or hardware result.",
+  "selection_sha256": "fbdf1f2a4fd4668c17fb76286fb679bb9f29c2408e0ca58e83e74c44faf9396d",
+  "partition": {
+    "fixed_records": 5,
+    "fixed_visits": 101,
+    "fixed_mode_trials": 1024,
+    "solutions": 1,
+    "settings": 160,
+    "rgby_groups": 123,
+    "shared_group_sizes": {
+      "2": 19,
+      "3": 4,
+      "4": 2,
+      "5": 1
+    }
+  },
+  "srgb": {
+    "mode_index_cases": 90,
+    "overlapping_mode_pairs": [
+      [
+        0,
+        9
+      ]
+    ],
+    "same_rgby_pairs": 53,
+    "index_comparisons": 4293,
+    "disjoint_cc0_pairs": 33,
+    "reversal_pairs": 20,
+    "distinct_rgby_cc0_free_indices": {
+      "min": 149,
+      "max": 160
+    },
+    "distinct_rgby_cc0_neutral_reversal": 149,
+    "example": {
+      "counters": [
+        3,
+        64
+      ],
+      "modes": [
+        1,
+        3
+      ],
+      "min_unequal_cells": 7
+    }
+  },
+  "adobe_rgb": {
+    "mode_index_cases": 90,
+    "overlapping_mode_pairs": [
+      [
+        0,
+        9
+      ]
+    ],
+    "same_rgby_pairs": 53,
+    "index_comparisons": 4293,
+    "disjoint_cc0_pairs": 33,
+    "reversal_pairs": 20,
+    "distinct_rgby_cc0_free_indices": {
+      "min": 149,
+      "max": 160
+    },
+    "distinct_rgby_cc0_neutral_reversal": 149,
+    "example": {
+      "counters": [
+        3,
+        64
+      ],
+      "modes": [
+        1,
+        3
+      ],
+      "min_unequal_cells": 8
+    }
+  }
+}

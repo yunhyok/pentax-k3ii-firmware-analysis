@@ -31,6 +31,8 @@
 
 [160종의 설정에서 RGBY 곡선이 123종만 나오는 이유](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-tone-groups)를 확인했습니다. Reversal Film에서는 키와 대비가 달라도 공통 감마가 같았습니다. 별도로 2,700개 조합을 만들어 채널 분리와 확장 결과를 원본 ARM 실행값과 대조했습니다.
 
+[RGBY 곡선이 같을 때 색 행렬도 같은가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-matrix-groups)를 공개 기록과 모델로 검토했습니다. 선택된 모드의 색 행렬 표를 쓴다고 가정하면, 같은 곡선을 갖는 설정 53쌍 가운데 33쌍은 두 색공간 모두에서 채도 조합과 무관하게 CC0가 다릅니다. 나머지 20쌍은 Reversal Film의 채도 고정 여부에 따라 달라집니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.

@@ -177,6 +177,24 @@
 <p>별도 에뮬레이터에서 기존 256개 입력을 다시 실행해 공통 감마와 RGBY를 합성 결과와 한 점씩 대조했습니다. 이때 나타난 123종은 276종의 일부입니다. 나머지 조합이 실제 선택 경로에서 나오는지는 확인하지 않았습니다. 노출 이득은 <code>0x2000</code>, 하이라이트 보정은 끔, 하이라이트·섀도 조정은 0으로 고정했습니다. 같은 곡선이라도 색 행렬이나 최종 JPEG가 같은지는 이 시험으로 판별할 수 없습니다.</p>
 <p><a href="../tools/check_cross_tone_groups.py">재현 코드</a> · <a href="cross-tone-groups.json">묶음 크기별 건수와 검증 해시</a> · <a href="../tests/test_cross_tone_groups.py">펌웨어 없이 확인하는 검사</a></p>
 <pre><code>python tools/check_cross_tone_groups.py decoded.bin --compare analysis/cross-tone-groups.json</code></pre>
+
+<h3 id="cross-matrix-groups">RGBY 곡선이 같을 때 색 행렬도 같은가</h3>
+<p><strong>공개 기록 대조와 모델 계산.</strong> 무작위로 선택된 모드의 일반 색 행렬 표를 그대로 쓴다고 가정했습니다. 이 조건에서 RGBY가 같은 설정 53쌍 중 <strong>33쌍은 채도를 어떻게 골라도 CC0가 다릅니다.</strong> 예를 들어 입력 3과 64는 곡선 해시가 같지만 선택된 모드가 각각 1과 3입니다. 두 모드의 채도를 따로 바꿔도 3×3 행렬 아홉 칸 중 sRGB에서 최소 일곱 칸, Adobe RGB에서 최소 여덟 칸이 다릅니다.</p>
+<p><strong>비교 단위.</strong> <a href="cross-selection.json">공개 기록</a>의 입력별 RGBY 해시로 설정을 묶었습니다. 같은 내부 레코드를 여러 번 고른 경우는 한 번만 셉니다. 설정 160종 중 97종은 짝이 없습니다. 두 설정을 담은 묶음 19개, 세 설정을 담은 묶음 4개, 네 설정을 담은 묶음 2개, 다섯 설정을 담은 묶음 1개에서 순서를 무시하고 두 개씩 고르면 19 + 4×3 + 2×6 + 10 = 53쌍입니다.</p>
+<p><strong>내부 레코드의 모드 추론.</strong> <a href="../tools/check_cross_selection.py">기존 선택 모델</a>이 생성한 155건의 모드별 건수를 전체 256건의 모드별 건수에서 뺐습니다. 남은 건수는 모드 0·3·4·5에 각각 16·6·26·53건입니다. 내부 레코드 다섯 개는 각각 35·26·16·18·6회 선택됐습니다. 각 레코드의 모드가 일정하다는 조건으로 배정 4<sup>5</sup> = 1,024가지를 모두 검사하면 네 합계를 만족하는 경우는 하나뿐입니다. 다른 조정값은 추정하지 않았습니다.</p>
+<div class="table-wrap"><table>
+<caption>같은 RGBY 안에서 설정별 CC0를 비교한 결과. sRGB와 Adobe RGB를 따로 계산했으며 두 색공간에서 건수가 같았습니다.</caption>
+<thead><tr><th scope="col">범위</th><th scope="col">묶음</th><th scope="col">설정</th><th scope="col">비교 쌍</th><th scope="col">채도 인덱스 9×9를 대조한 결과</th></tr></thead>
+<tbody>
+<tr><th scope="row">모드 6 이외</th><td>20</td><td>46</td><td>33</td><td>각 쌍에서 81가지 모두 CC0가 다름</td></tr>
+<tr><th scope="row">모드 6 (Reversal Film)</th><td>6</td><td>17</td><td>20</td><td>각 쌍에서 같은 인덱스를 고른 9가지만 CC0 일치</td></tr>
+</tbody></table></div>
+<p>색공간마다 모드 0~9와 채도 인덱스 0~8을 조합해 CC0 90개를 독립 정수식으로 계산했습니다. 기존 <a href="../tools/k3ii_color_engine.py">색 엔진</a>과 대조할 때는 모드 6의 채도 고정을 푼 경우도 별도로 시험했습니다. 색공간마다 53×81 = 4,293회에 걸쳐 CC0의 아홉 정수 전체를 비교했습니다. 서로 다른 모드 가운데 CC0 후보가 겹치는 유일한 예외는 모드 0과 9입니다. 두 모드가 한 RGBY 묶음에 함께 나타난 사례는 없었습니다.</p>
+<p><strong>모드 6의 영향.</strong> 일반 메뉴처럼 채도가 중립으로 고정된다면 RGBY와 CC0를 함께 셀 때 색공간별로 97 + 46 + 6 = <strong>149종</strong>입니다. 각 설정이 채도 인덱스를 자유롭게 고를 수 있다면 모드 6에서 한 묶음에 최대 다섯 설정이 있고 서로 다른 CC0 후보가 아홉 개이므로 최대 97 + 46 + 17 = <strong>160종</strong>까지 가능합니다. 실제로 어느 인덱스를 고르는지는 아직 모릅니다.</p>
+<p><strong>한계와 다음 검증.</strong> 이번에는 원본이 없어 기존 기록의 이미지 식별자와 선택 결과 해시를 대조했습니다. 원본 ARM 코드를 다시 실행하거나 새로 정적 분석하지 않았고 카메라도 조작하지 않았습니다. 다음은 원본의 SHA-256을 확인할 수 있을 때 선택 직후 <code>0x024C2598</code>에 실제로 전달되는 모드별 표 주소와 채도 인덱스를 PC에서 추적하는 일입니다. 특히 모드 6의 중립 고정과 모드 9의 표 선택을 확인해야 합니다. YC 변환, 조색, 실제 픽셀과 JPEG의 동등성은 이 비교로 판단할 수 없습니다.</p>
+<p><a href="../tools/check_cross_matrix_groups.py">독립 계산 코드</a> · <a href="cross-matrix-groups.json">비교 건수와 반례</a> · <a href="../tests/test_cross_matrix_groups.py">검사 코드</a> · <a href="k3ii-color-tables.json">기존 색 행렬 자료</a></p>
+<pre><code>python tools/check_cross_matrix_groups.py --compare analysis/cross-matrix-groups.json
+python -m unittest discover -s tests -p 'test_cross_matrix_groups.py' -v</code></pre>
 </section>
 
 <section id="math">
