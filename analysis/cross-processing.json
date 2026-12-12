@@ -1,0 +1,87 @@
+{
+  "decoded_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "presets": [
+    {
+      "preset": 1,
+      "record_offset": "0xec",
+      "mode": 5,
+      "key": 2,
+      "contrast": -4,
+      "rgb_indices": [
+        0,
+        1,
+        2
+      ],
+      "common_at_32": 8894,
+      "rgby_at_32": [
+        9363,
+        11575,
+        10727,
+        10813
+      ]
+    },
+    {
+      "preset": 2,
+      "record_offset": "0x10c",
+      "mode": 5,
+      "key": 4,
+      "contrast": -3,
+      "rgb_indices": [
+        2,
+        1,
+        0
+      ],
+      "common_at_32": 10089,
+      "rgby_at_32": [
+        11991,
+        12488,
+        11561,
+        12233
+      ]
+    },
+    {
+      "preset": 3,
+      "record_offset": "0x12c",
+      "mode": 5,
+      "key": 1,
+      "contrast": -1,
+      "rgb_indices": [
+        2,
+        0,
+        1
+      ],
+      "common_at_32": 8486,
+      "rgby_at_32": [
+        10260,
+        8557,
+        11217,
+        9370
+      ]
+    }
+  ],
+  "table_addresses": [
+    "0x2a1d770",
+    "0x2a1d970",
+    "0x2a1db70"
+  ],
+  "table_sha256": [
+    "4cc41da3acb5828e88035da5ffd74791348aaa62ee5c73db18abc2693eeab43e",
+    "e53c78bb2af8d420fb74abede6855b2eb8b5b3843ccfacb4483c61ebdd44c5c5",
+    "1f932e8498b124be347150e567d31dd9e53dc25e578ccc683eef5a8bee68177d"
+  ],
+  "common_values_checked": 768,
+  "bypass_controls": 3,
+  "rgby_values_checked": 6144,
+  "expanded_values_checked": 30720,
+  "rgby_and_expanded_sha256": "a885b98c013e04053a439a6b239fcf92c50471e1284a62b52fe4316894f78e2c",
+  "scope": "Preset dispatch with seed block skipped and synthetic singleton state. No UI, random mode, ISP or JPEG.",
+  "k3iii": {
+    "rtos_sha256": "342d2f35405e8daf1797dfe431d2e4aa70f4b52a2c242a29df48206672f1dfb4",
+    "tables": [
+      "0x53c1578c",
+      "0x53c15b8c",
+      "0x53c15fa4"
+    ],
+    "identical_bytes": 1536
+  }
+}

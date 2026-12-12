@@ -57,7 +57,7 @@
 <div class="open"><h3><span class="badge open">미확인</span> 확인하지 않은 것</h3>
 <ul>
 <li>Natural 외 다른 9개 Custom Image와 복수 조명·고감도 조건의 펌웨어 1.12 실측</li>
-<li>Monochrome 필터 효과(<code>0x4041212C</code> 1..8번) 및 웜/쿨 조색과 <code>Cross Processing</code> 개별 곡선 출력</li>
+<li>Monochrome 필터 효과(<code>0x4041212C</code> 1..8번) 및 웜/쿨 조색, Cross Processing의 무작위 선택과 실기 JPEG 출력</li>
 </ul></div>
 </div>
 
@@ -126,10 +126,26 @@
 <tr><th scope="row">6</th><td>Reversal Film</td><td><code>Desc[9]</code></td><td>모두 0</td><td>전체 슬라이더 고정, 7곡선 전용 분기</td></tr>
 <tr><th scope="row">7</th><td>Bleach Bypass</td><td><code>Desc[10]</code></td><td>Key -4, Contrast +4, Sharpness -1, Toning 1</td><td>Hue 고정, <code>YCOF</code> 조색 0..8</td></tr>
 <tr><th scope="row">8</th><td>Radiant</td><td><code>Desc[5]</code></td><td>Key +2, Contrast +3, Sharpness +1</td><td>표준 6개 슬라이더 활성</td></tr>
-<tr><th scope="row">9</th><td>Cross Processing</td><td><code>Desc[0]</code></td><td>모두 0</td><td>R/G/B 개별 곡선 (단일 DCP 미지원)</td></tr>
+<tr><th scope="row">9</th><td>Cross Processing</td><td><code>Desc[0]</code></td><td>모두 0</td><td><a href="#cross-processing">프리셋을 적용하면 모드와 곡선이 바뀜</a></td></tr>
 <tr><th scope="row">10</th><td>Monochrome</td><td><code>Desc[6]</code></td><td>모두 0</td><td><code>chroma_fixed</code> 활성, Saturation·Hue 고정</td></tr>
 </tbody>
 </table></div>
+<h3 id="cross-processing">Cross Processing 프리셋별 감마</h3>
+<p>위 표의 9번은 초기 상태입니다. 펌웨어 1.12의 프리셋 선택 함수 <code>0x024D9184</code>에 번호 1~3을 주면 세 경우 모두 설정 블록 +0x44에 5(Muted)가 기록됩니다. +0x84의 키와 +0x0C의 대비도 바뀝니다. 이 값으로 먼저 공통 감마를 계산합니다.</p>
+<div class="table-wrap"><table>
+<caption>원본 ARM 코드에서 읽은 프리셋 설정과 256점 곡선의 32번 값</caption>
+<thead><tr><th scope="col">프리셋</th><th scope="col">키 / 대비</th><th scope="col">R / G / B 표 번호</th><th scope="col">공통 감마</th><th scope="col">R / G / B / Y</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>+2 / −4</td><td>0 / 1 / 2</td><td>8894</td><td>9363 / 11575 / 10727 / 10813</td></tr>
+<tr><th scope="row">2</th><td>+4 / −3</td><td>2 / 1 / 0</td><td>10089</td><td>11991 / 12488 / 11561 / 12233</td></tr>
+<tr><th scope="row">3</th><td>+1 / −1</td><td>2 / 0 / 1</td><td>8486</td><td>10260 / 8557 / 11217 / 9370</td></tr>
+</tbody></table></div>
+<p>설정 블록 +0xC0이 0이 아닌 경우 <code>0x024DD6D4</code>가 <code>0x024D98D0</code>을 호출합니다. 이 함수는 선택 레코드 +0x1D~+0x1F에서 표 번호를 읽고 <code>0x4040BA60</code>에서 세 주소를 찾습니다. 공통 감마값을 64로 나눈 몫과 나머지로 선형 보간하고, 보간 증분은 0 방향으로 버립니다. 255번 점부터는 마지막 값을 유지합니다. Y는 (77R + 150G + 29B)를 256으로 나눈 몫입니다. +0xC0만 0으로 바꾸면 네 출력 모두 공통 감마로 돌아갔습니다.</p>
+<p>각 프리셋과 대조군에서 원본의 RGBY 6,144개 값과 NEON으로 확장한 30,720개 값이 Python 계산과 일치했습니다. 세 프리셋의 공통 곡선 768개 값도 확인했습니다. 선택 함수의 시드 준비 구간을 건너뛰고 보조 객체의 +0x63D를 0으로 둔 PC 시험입니다. 무작위 선택이나 최종 화질을 검증한 결과는 아닙니다.</p>
+<p><strong>기종 간 비교.</strong> K-3 II와 <a href="https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-processing">K-3 Mark III</a>의 채널 변환 표 세 개(총 1,536바이트)가 동일했습니다. 공통 감마와 후단 처리까지 같다는 뜻은 아닙니다. <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-processing">Q7</a>도 세 프리셋의 표 번호 순서는 같지만 4,096점 표를 직접 조회합니다.</p>
+<p><a href="../tools/check_cross_processing.py">검증 코드</a> · <a href="cross-processing.json">기종별 주소와 표 해시</a></p>
+<pre><code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code></pre>
+<p>두 기종의 표를 직접 비교하려면 <code>--k3iii-decoded</code>에 K-3 Mark III 2.20의 decoded.bin 경로도 지정합니다.</p>
 </section>
 
 <section id="math">
