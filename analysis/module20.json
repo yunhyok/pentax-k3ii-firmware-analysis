@@ -1,0 +1,109 @@
+{
+  "decoded_sha256_as_reported": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/capture-prepare.json": "04820eaa89fd6a0840e41f450dc2cb65cd1cc2224abed636aeddf5920750dfd1",
+    "analysis/mode-reachability.json": "2289ff42b8410631ebbe89528458feafc5303396abebe254aed6a0f5a3775722",
+    "analysis/masked-scaler.json": "6b4dfd31c79341ff940e61e14359cee4286600c86aa484918cb393db57cc2684",
+    "analysis/buffer-history.json": "7e897741df0e4b86bdbe7f559ef4f00af8dc21d1483e0b10f275bbffa6b5b08e",
+    "verify_capture_prepare.py": "b67dfea6b84d2b2204da159a38999b5bb2edb6262411cebcf2376ee692ce252d",
+    "verify_mode_reachability.py": "abba9eed95bf228cb6b73933840ebd9a03740de08ec2fb63e51ca7724389cfc6",
+    "verify_masked_scaler.py": "2069e2edd4eebc6c95f6e854b2df167c40e81b0380c9afe49e589478f87e2790",
+    "verify_buffer_history.py": "c5b2501f67badc72fb49743f7a164f3e490e4896bd9325fe3f4e169b55c50b15"
+  },
+  "completion_region": {
+    "start": 6675856,
+    "end_exclusive": 6675896,
+    "sha256": "b895ebd571f4a45393281c97feab0dc506f39d0d822a6f116f0f82c3be3f0ae4"
+  },
+  "prepare11": {
+    "producer": "0x65fea8",
+    "position_1_based": 14,
+    "virtual_entries": 16,
+    "later_entries_including_tail": [
+      "0x65fc48",
+      "0x65fd88",
+      "0x654ebc",
+      "0x654eb8"
+    ]
+  },
+  "producer_grid_rows": 24,
+  "compatible_inputs_only": {
+    "0x4": {
+      "mask_matches": 5,
+      "also_2080_eq_1": 4,
+      "remaining_modes": [
+        5,
+        7
+      ],
+      "excluded_mode_layout_enum": [
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    "0x40": {
+      "mask_matches": 7,
+      "also_2080_eq_1": 6,
+      "remaining_modes": [
+        11
+      ],
+      "excluded_mode_layout_enum": [
+        [
+          0,
+          1,
+          3
+        ]
+      ]
+    }
+  },
+  "flag_2080": "Preset once before both cases. Not sampled again at module setup.",
+  "destination_triplet_equal_across_distinct_source_sets": true,
+  "reference_extent": "0x16470",
+  "scaler": {
+    "stride": "0x2000",
+    "object_count": 5,
+    "overlapping_extent_pairs": 10,
+    "owner_offset_other_slot_shared_bytes": [
+      [
+        0,
+        "0x20b4",
+        1,
+        8,
+        1
+      ],
+      [
+        0,
+        "0x20d0",
+        1,
+        15,
+        4
+      ],
+      [
+        1,
+        "0x20c4",
+        2,
+        12,
+        4
+      ],
+      [
+        2,
+        "0x20c4",
+        3,
+        12,
+        4
+      ],
+      [
+        3,
+        "0x20c4",
+        4,
+        12,
+        4
+      ]
+    ],
+    "distinct_plane_fields_disjoint_from_controls": 18
+  },
+  "buffer_history_extent_pairs": 0,
+  "scope": "Published records and synthetic address arithmetic only. Completion inputs were seeded separately. Object continuity remains unverified."
+}

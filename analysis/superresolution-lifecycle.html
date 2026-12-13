@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#menu-coverage">화면 선택과 촬영 준비 기록은 어디까지 이어지는가</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#menu-coverage">화면 선택과 촬영 준비 기록은 어디까지 이어지는가</a></li><li><a href="#module20">작업 11의 반환과 모듈 20의 완료를 이을 수 있는가</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -341,6 +341,37 @@
 <p class="small"><a href="../tools/check_pixel_shift.py">독립 검증 코드</a>는 메뉴 검증기의 구문과 세 JSON의 값을 검사하고, 입력 파일 여섯 개의 해시를 <a href="pixel-shift.json">결과</a>에 남깁니다. 준비 쪽 두 검증기는 해시만 기록합니다. 공개 기록 대조와 모형 계산에 한정하며 원본 펌웨어나 실기를 다시 실행하지 않았습니다. <a href="../tests/test_pixel_shift.py">단위시험</a>도 함께 제공합니다.</p>
 </section>
 
+<section id="module20">
+<h2>작업 11의 반환과 모듈 20의 완료를 이을 수 있는가</h2>
+<p class="takeaway">준비 함수가 돌려준 작업 객체를 모듈 20이 그대로 받았는지는 미확인입니다. 완료 시험 세 종류는 모두 마스크를 직접 넣었습니다. 같은 마스크를 만드는 작업 종류가 여러 개이고, 서로 다른 입력 네 개씩을 쓴 두 시험에서 출력 주소 세 개도 같았습니다.</p>
+
+<h3>마스크를 만든 때와 확인한 때</h3>
+<p><a href="capture-prepare.json">작업 11의 반환 기록</a>에서 가상 함수 표의 <code>+0x74</code>에 해당하는 <code>0x65FEA8</code>은 가상 호출 16개 중 14번째입니다. 이는 <a href="mode-reachability.json">별도 마스크 생성 시험</a>의 진입점과 같습니다. 이어서 <code>0x65FC48</code>과 <code>0x65FD88</code>을 거쳐 <code>0x654EBC</code>와 <code>0x654EB8</code>에서 반환을 마칩니다. <a href="../verify_capture_prepare.py">준비 검증기</a>가 <code>+0x20B4</code>의 값 <code>0x40</code>을 읽은 때는 반환 뒤입니다. 그 사이에 이 바이트를 다시 썼는지는 기록에 없습니다.</p>
+<div class="table-wrap"><table>
+<caption>모듈 20의 완료 처리를 시험한 세 검증기</caption>
+<thead><tr><th scope="col">검증기</th><th scope="col">마스크를 넣기 전</th><th scope="col">이후 확인한 범위</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../verify_mode_reachability.py">작업 종류</a></th><td>매번 작업 0의 앞부분을 실행해 상태를 초기화</td><td>완료 함수 <code>0x65DC34</code>에 모듈 번호 20을 넘김</td></tr>
+<tr><th scope="row"><a href="../verify_masked_scaler.py">입력과 목적지</a></th><td>연결 객체 네 개와 슬롯 15를 준비</td><td>모듈 설정 구간, 완료 함수, 다음 CPP의 <strong>입력</strong> 선택 구간을 순서대로 실행</td></tr>
+<tr><th scope="row"><a href="../verify_buffer_history.py">버퍼 수명</a></th><td>레시피 9의 대조에서는 슬롯 18을 할당</td><td>완료 함수 내부 <code>0x65DD90</code>부터 실행. 레시피 9 대조는 이후 슬롯 4를 할당하고 CPP의 <strong>출력</strong> 평면을 확인</td></tr>
+</tbody></table></div>
+<p>세 JSON에서 완료 구간 <code>[0x65DD90, 0x65DDB8)</code>의 SHA-256은 일치합니다. 이 해시는 검사한 코드 구간을 식별합니다. 시험 간에 작업 객체나 버퍼를 넘겼다는 근거는 없습니다.</p>
+
+<h3>마스크로 작업 종류를 역추적할 때의 반례</h3>
+<p>종류 0·5·7·11, 배치 구분값 0·1·2, 촬영 쪽 열거값 0·3의 조합 24건을 비교했습니다. <code>0x40</code>을 만든 7건 중 6건은 작업 11이지만, <strong>작업 0에서도 배치 1과 열거값 3을 넣으면 같은 값</strong>이 나옵니다.</p>
+<p><a href="masked-scaler.json">입력과 목적지 시험</a>에서 두 사례에 앞서 한 번 넣은 <code>+0x2080=1</code>이 유지된다고 가정하면 이 반례가 빠져 작업 11의 6건만 남습니다. 같은 조건으로 <code>0x04</code>를 대조하면 5건 중 4건이 남고 종류 5와 7이 모두 가능합니다. 이 계산은 각 작업의 준비 직후 플래그를 대조한 결과입니다. 해당 검증기는 두 번째 설정 직전에 이 플래그를 다시 읽지 않았습니다.</p>
+
+<h3>합성 객체가 같은 주소를 쓰는 다섯 곳</h3>
+<p>입력 시험은 기준 객체와 연결 객체 네 개를 <code>0x2000</code> 간격으로 놓습니다. <a href="buffer-history.json">버퍼 생성 시험</a>의 초기화 크기 <code>0x16470</code>을 대입하면 다섯 객체의 모든 쌍(10쌍)이 겹칩니다. 각 객체의 <code>+0x94</code>부터 4바이트씩 19칸인 버퍼 슬롯과 시험에서 설정한 제어 필드 일곱 개를 대조했습니다.</p>
+<ul>
+<li>기준 객체의 마스크 <code>+0x20B4</code>는 첫 연결 객체의 슬롯 8 첫 바이트, 첫 연결 포인터 <code>+0x20D0</code>은 같은 객체의 슬롯 15와 주소가 같습니다.</li>
+<li>연결 객체 1~3의 다음 포인터 <code>+0x20C4</code>는 각각 객체 2~4의 슬롯 12와 네 바이트씩 겹칩니다.</li>
+</ul>
+<p>비교한 주소 칸 18개(연결 객체의 입력 후보 8개, 기준 객체의 목적지 3개, 모듈의 입력·목적지 7개)는 서로 겹치지 않고 위 제어 필드와도 분리됩니다. 따라서 슬롯의 주소 중복만으로 기존 포인터 대조가 잘못됐다고 볼 수 없습니다. 이 중복은 시험용 배치에서 계산한 것이며 실제 카메라의 메모리 배치는 미확인입니다.</p>
+<p>다음 검증에서는 버퍼 시험처럼 객체를 <code>0x18000</code> 간격으로 분리하고 작업 11 반환 뒤 마스크를 다시 넣지 않은 채 모듈 설정과 완료 시점의 객체 주소, 쓰기 기록, 슬롯 값을 함께 확인해야 합니다.</p>
+<p class="small"><a href="../tools/check_module20.py">대조 코드</a> · <a href="module20.json">입력 여덟 파일의 해시와 결과</a> · <a href="../tests/test_module20.py">단위시험</a>. 이 절은 공개 검증기의 구문과 기록, 합성 주소 계산을 다룹니다. 원본 펌웨어를 다시 분석하거나 PC와 실기에서 실행하지 않았습니다.</p>
+</section>
+
 <section id="recipe">
 <h2>SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</h2>
 <p class="takeaway">SuperResolution 분기는 레시피 <code>0x09</code>를 고릅니다. 이 레시피는 모듈 20을 먼저 실행한 뒤 일반 출력 버퍼인 슬롯 4를 할당하고 JPEG 단계가 지난 뒤에 해제합니다. 마스크 평면을 만드는 슬롯 17은 할당하지 않습니다.</p>
@@ -609,6 +640,7 @@
 <p>분석 대상은 K-3 II 펌웨어 1.12입니다. 검증기는 복호화한 이미지 <code>decoded.bin</code>을 입력으로 받습니다. 만드는 방법은 <a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>에 있습니다. 원본 코드 실행에는 Unicorn 2.1.4를 썼습니다.</p>
 <pre><code>python verify_superresolution_menu.py decoded.bin --emulate --compare analysis/superresolution-menu.json
 python tools/check_pixel_shift.py --compare analysis/pixel-shift.json
+python tools/check_module20.py --compare analysis/module20.json
 python verify_buffer_history.py decoded.bin --compare analysis/buffer-history.json
 python verify_scaler_gate.py decoded.bin --compare analysis/scaler-gate.json
 python -m unittest discover -s tests -v

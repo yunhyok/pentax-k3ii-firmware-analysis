@@ -75,6 +75,8 @@
 
 [Pixel Shift 메뉴와 촬영 준비 기록](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/superresolution-lifecycle.html#menu-coverage)을 대조했습니다. On과 Off 양방향으로 시험한 적용 이벤트는 6뿐이고 두 방향의 뱅크가 달랐습니다. 주 사본과 미러를 다르게 둔 한 건에서는 명령의 하위 유형도 바뀌어, 작업 번호만으로 그 영향을 구분할 추가 시험을 설계했습니다.
 
+[작업 11의 준비 함수 반환과 모듈 20의 완료 기록](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/superresolution-lifecycle.html#module20)을 대조했습니다. 마스크 `0x40`은 작업 0에서도 나왔습니다. 완료 시험은 마스크를 직접 넣어 같은 작업이 이어졌는지 확인할 수 없습니다. 합성 객체의 제어 필드와 다른 객체의 버퍼 슬롯이 겹치는 다섯 곳도 확인했습니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
