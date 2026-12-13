@@ -1,0 +1,193 @@
+{
+  "scope": "Published records only. Preparation fixtures are separate executions joined by kind.",
+  "recorded_image_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "verify_superresolution_menu.py": "eba93c0b75531a6d44ad52234500da90991761dfc1d32df241d49cf09741667f",
+    "verify_pixel_policy.py": "b07f0b576b211b38dca7183e6deec85569b557c1ee4b44affd38e93592111435",
+    "verify_capture_prepare.py": "b67dfea6b84d2b2204da159a38999b5bb2edb6262411cebcf2376ee692ce252d",
+    "analysis/superresolution-menu.json": "ae24cc50b644713197ab90d14e91297abc2e4cc7d7f8cff2a4de5c2ec15fb298",
+    "analysis/pixel-policy.json": "9ae20720e23affa69152d4e2b97093f3dbc468c0608d82c605f8b2d4eb36bf61",
+    "analysis/capture-prepare.json": "04820eaa89fd6a0840e41f450dc2cb65cd1cc2224abed636aeddf5920750dfd1"
+  },
+  "trials": {
+    "unchanged_selection_rows_1_based": [
+      10
+    ],
+    "selection_mode_disagreements_1_based": [
+      8,
+      9
+    ],
+    "missing_change_trials": {
+      "bank_0_to_0": [
+        0,
+        1,
+        3,
+        15,
+        16,
+        17,
+        29
+      ],
+      "bank_0_to_1": [
+        0,
+        1,
+        3,
+        6,
+        15,
+        16,
+        17,
+        29
+      ],
+      "bank_1_to_0": [
+        0,
+        1,
+        3,
+        6,
+        15,
+        16,
+        17,
+        29
+      ],
+      "bank_1_to_1": []
+    },
+    "observed_change_cells": 9,
+    "events_seen_in_both_directions": [
+      6
+    ],
+    "columns": [
+      "primary",
+      "mirror",
+      "subtype",
+      "job_mode"
+    ],
+    "distinct_menu_raw_other_inputs": [
+      [
+        0,
+        0,
+        0,
+        5
+      ],
+      [
+        1,
+        1,
+        0,
+        11
+      ],
+      [
+        2,
+        1,
+        1,
+        5
+      ]
+    ]
+  },
+  "mode_only": {
+    "scope": "Mode outputs only. Hypothetical fixed probes, not executions.",
+    "input_order": [
+      "primary",
+      "mirror",
+      "subtype"
+    ],
+    "input_domains": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "minimum_probes": 3,
+    "minimum_sets": 10,
+    "example": {
+      "inputs": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "predictions": {
+        "mirror_eq_1_and_subtype_0": [
+          11,
+          5,
+          11
+        ],
+        "primary_eq_1": [
+          5,
+          11,
+          5
+        ],
+        "primary_eq_1_and_subtype_0": [
+          5,
+          5,
+          5
+        ],
+        "primary_nonzero_and_subtype_0": [
+          5,
+          5,
+          11
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "5": {
+      "flags": [
+        1,
+        0,
+        0
+      ],
+      "gate_boundary": "0x655400",
+      "prefix_rows_1_based": [
+        6,
+        20
+      ],
+      "full_return_rows_1_based": [],
+      "minimum_flags_menu_kinds": [
+        "0x2082"
+      ],
+      "minimum_flags_kinds_0_to_11": [
+        "0x2080",
+        "0x2081",
+        "0x2082"
+      ]
+    },
+    "11": {
+      "flags": [
+        1,
+        0,
+        1
+      ],
+      "gate_boundary": "0x655400",
+      "prefix_rows_1_based": [
+        12,
+        21
+      ],
+      "full_return_rows_1_based": [
+        3
+      ],
+      "minimum_flags_menu_kinds": [
+        "0x2082"
+      ],
+      "minimum_flags_kinds_0_to_11": [
+        "0x2082"
+      ]
+    }
+  }
+}

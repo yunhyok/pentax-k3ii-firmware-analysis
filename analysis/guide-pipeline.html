@@ -318,7 +318,8 @@
 <tr><td>색 처리의 두 번째 패스 출력은 모듈 17의 입력이 되고, 기본 분기에서는 합성 목적지가 스케일러 입력과 같은 디스크립터임</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="backend-b-cpp-analysis.html">④ 두 번째 CPP 출력</a></td></tr>
 <tr><td>JPEG 두 출력의 목적지 공유 조건, 결과가 용량에 맞지 않을 때 품질을 낮추는 재시도</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="storage-dma-analysis.html#alternate">③ 대체 버퍼</a></td></tr>
 <tr><td>RAW 현상의 Color Fringe Correction 메뉴값이 내부 설정 태그를 거쳐 색 처리의 두 번째 패스를 켬</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="masked-cpp-analysis.html">⑤ 마스크 CPP</a></td></tr>
-<tr><td>Pixel Shift Resolution 메뉴의 On/Off가 활성 프로필 설정을 거쳐 SuperResolution 작업 종류 11을 고름</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html">⑥ Pixel Shift</a></td></tr>
+<tr><td>Pixel Shift Resolution의 활성 프로필 값 1에서 작업 종류 11, 값 0에서 종류 5를 고름</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html">⑥ Pixel Shift</a></td></tr>
+<tr><td>적용 이벤트 8개 중 번호 6만 On과 Off 양방향으로 시험했고 두 방향의 뱅크가 다름</td><td><span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html#menu-coverage">⑥ 메뉴와 촬영 준비의 대조</a></td></tr>
 <tr><td>일반 출력용 버퍼 슬롯 4와 마스크용 슬롯 17이 따로 할당되고, 일반 출력 버퍼는 JPEG 단계 뒤에 반환됨</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html">⑥ 버퍼 수명</a></td></tr>
 <tr><td>보조 스케일러를 켜는 코드. 공통 설정 경로의 64개 사례에서는 모두 꺼져 있었음</td><td><span class="badge open">미확인</span></td><td><a href="masked-cpp-analysis.html">⑤</a>, <a href="superresolution-lifecycle.html">⑥</a></td></tr>
 <tr><td>활성값을 1로 넣고 같은 기준 주소에 배치한 합성 사례에서 보조 스케일러 출력과 JPEG 보조 입력의 평면 주소가 일치함</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="masked-cpp-analysis.html#jpeg">⑤ 조건부 주소 공유</a></td></tr>

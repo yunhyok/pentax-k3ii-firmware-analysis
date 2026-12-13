@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#menu-coverage">화면 선택과 촬영 준비 기록은 어디까지 이어지는가</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -262,7 +262,7 @@
 
 <h3>메뉴 이름과 이벤트</h3>
 <p>위젯 행 <code>0x98EDC4</code>는 위젯 ID <code>0x01306003</code>과 문자열 리소스를 잇습니다. 영어 리소스 <code>0xE4C6D8</code>을 복원하면 <code>Pixel Shift Resolution</code>입니다. 선택 이벤트 <code>0x01306005</code>(On)는 화면의 <code>+0xE7</code>에 1을, <code>0x01306006</code>(Off)은 0을 씁니다. 적용 함수 <code>0x3C651C</code>가 이 값을 설정 ID <code>0x98</code>로 넘깁니다.</p>
-<p>화면의 가상 함수표 <code>0xA70BFC</code>가 선택, 이벤트, 적용 처리 함수를 잇습니다. 적용 처리에 들어오는 내부 이벤트 가운데 0, 1, 6, <code>0x10</code>, <code>0x11</code>, <code>0x1D</code>는 설정 쓰기로 이어지고 3과 <code>0xF</code>는 쓰지 않습니다. 이 이벤트 숫자가 어떤 버튼에 해당하는지는 정하지 않았습니다.</p>
+<p>화면의 가상 함수표 <code>0xA70BFC</code>가 선택, 이벤트, 적용 처리 함수를 잇습니다. 처음 값이 0일 때 On을 고른 시험에서 적용 이벤트 0, 1, 6, <code>0x10</code>, <code>0x11</code>, <code>0x1D</code>는 설정값을 1로 바꿨고 3과 <code>0xF</code>에서는 0으로 남았습니다. 이 이벤트 숫자가 어떤 버튼에 해당하는지는 정하지 않았습니다.</p>
 
 <div class="table-wrap"><table>
 <caption>메뉴 사례 10건과 설정값이 다른 사례 1건</caption>
@@ -270,7 +270,7 @@
 <tbody>
 <tr><th scope="row">On (처음 값 0)</th><td>0, 1, 6, <code>0x10</code>, <code>0x11</code>, <code>0x1D</code> 각각 (6건)</td><td>1</td><td>11</td></tr>
 <tr><th scope="row">Off (처음 값 1)</th><td>6</td><td>0</td><td>5</td></tr>
-<tr><th scope="row">On (처음 값 0)</th><td>3, <code>0xF</code> 각각 (2건)</td><td>0. 기록하지 않음</td><td>5</td></tr>
+<tr><th scope="row">On (처음 값 0)</th><td>3, <code>0xF</code> 각각 (2건)</td><td>0. 값이 바뀌지 않음</td><td>5</td></tr>
 <tr><th scope="row">선택 위젯의 ID <code>0x01306004</code> (On·Off가 아님)</th><td>6</td><td>0. 선택이 바뀌지 않음</td><td>5</td></tr>
 <tr><th scope="row">(설정을 직접 2로 둠)</th><td>—</td><td>주 사본 2, 거울 사본 1</td><td>5. 조회는 주 사본 값 2를 돌려줌</td></tr>
 </tbody></table></div>
@@ -311,6 +311,34 @@
 </dl>
 <p class="small">분기 43개와 해시 구간 16개는 <a href="superresolution-menu.json">superresolution-menu.json</a>에 있습니다. 해시 구간(끝 주소 제외): <code>0x3C5E64</code>–<code>0x3C5E84</code>, <code>0x3C5FF8</code>–<code>0x3C600C</code>, <code>0x3C617C</code>–<code>0x3C6234</code>, <code>0x3C6474</code>–<code>0x3C6660</code>, <code>0x6D5EC4</code>–<code>0x6D5EDC</code>, <code>0x6D5F38</code>–<code>0x6D5F8C</code>, <code>0x700E84</code>–<code>0x700F08</code>, <code>0x701EF4</code>–<code>0x701F40</code>, <code>0x7B5538</code>–<code>0x7B5610</code>, <code>0x7B5400</code>–<code>0x7B5538</code>, <code>0x7B56DC</code>–<code>0x7B572C</code>, <code>0x7B572C</code>–<code>0x7B58B4</code>, <code>0x7B5954</code>–<code>0x7B5A70</code>, <code>0x74C6E0</code>–<code>0x74CA08</code>, <code>0x7496DC</code>–<code>0x74973C</code>, <code>0x98ED70</code>–<code>0x98EE14</code>.</p>
 </details>
+</section>
+
+<section id="menu-coverage">
+<h2>화면 선택과 촬영 준비 기록은 어디까지 이어지는가</h2>
+<p class="takeaway">화면에서 On을 골라도 적용 이벤트가 3이나 15이면 프로필은 0으로 남고 작업 종류는 5였습니다. 적용 결과가 양방향으로 확인된 이벤트는 6뿐이며, 두 방향의 시험에 서로 다른 프로필 뱅크를 썼습니다.</p>
+
+<h3>선택·역조회 뒤와 적용 이벤트 뒤</h3>
+<p><a href="../verify_superresolution_menu.py">메뉴 검증기</a>는 선택과 역조회가 끝났을 때 프로필 두 사본이 처음과 같은지 확인했습니다. 적용 이벤트를 보낸 뒤에는 두 사본을 다시 확인하고 <code>0x6F4D98</code>을 직접 호출했습니다. 그런 다음 CCA 명령을 실행해 작업 종류를 확인했습니다. 이 절차는 설정 함수의 진입 횟수나 같은 값을 다시 썼는지까지 기록하지 않습니다.</p>
+<p><a href="superresolution-menu.json">메뉴 10건</a> 중 1~6번과 8~9번은 뱅크 1에서 0을 1로 바꾸려 했고, 7번만 뱅크 0에서 1을 0으로 바꾸려 했습니다. 10번은 처음과 선택값이 0으로 같아 적용 여부를 값으로 구분할 수 없습니다. 두 뱅크, 두 방향, 이벤트 여덟 가지를 조합한 32칸 중 9칸만 시험했습니다. 예컨대 이벤트 3이 두 방향 모두에서 값을 유지한다는 가설과 Off로 바꿀 때만 선택을 반영한다는 가설은 기존 기록에 모두 맞습니다. 다음에는 뱅크 1을 고정하고 초기값 1에서 Off를 고른 뒤 이벤트 3과 6을 각각 대조할 수 있습니다.</p>
+
+<h3>조회 함수가 돌려준 값과 작업 번호</h3>
+<p>메뉴 10건과 RAW 6건에서 두 사본의 값은 서로 같았고 CCA 명령의 하위 유형은 모두 0이었습니다. 유일한 분리 대조에서는 주 사본을 2, 미러를 1로 두었습니다. 직접 조회가 2를 돌려준 뒤에야 검증기가 명령의 하위 유형을 1로 설정했습니다. 따라서 직접 조회 결과는 미러와 구별되지만, 뒤의 작업 번호 5만으로는 주 사본과 하위 유형의 영향을 분리할 수 없습니다.</p>
+<p>기존 정적 검증은 <code>0x7B55B0</code>에서 같은 조회 함수를 부르고 <code>0x7B55B4</code>에서 1과 비교한다는 근거를 제공합니다. 이 근거와 직접 조회를 잠시 제외하고 작업 번호만 비교했습니다. 먼저 주 사본이 1인지, 미러가 1인지, 주 사본이 0이 아닌지 세 조건을 따로 검토했습니다. 각 조건에 하위 유형 0을 추가로 요구하는 경우까지 합하면 여섯 가설이 됩니다. 위의 분리 대조로 두 가설이 탈락합니다.</p>
+<div class="table-wrap"><table>
+<caption>남은 가설이 예측하는 작업 번호 · 미러를 1로 고정한 미실행 시험</caption>
+<thead><tr><th scope="col">작업 11을 고르는 조건</th><th scope="col">주 0, 유형 0</th><th scope="col">주 1, 유형 1</th><th scope="col">주 2, 유형 0</th></tr></thead>
+<tbody>
+<tr><th scope="row">주 사본이 1</th><td>5</td><td>11</td><td>5</td></tr>
+<tr><th scope="row">주 사본이 1이고 유형이 0</th><td>5</td><td>5</td><td>5</td></tr>
+<tr><th scope="row">미러가 1이고 유형이 0</th><td>11</td><td>5</td><td>11</td></tr>
+<tr><th scope="row">주 사본이 0이 아니고 유형이 0</th><td>5</td><td>5</td><td>11</td></tr>
+</tbody></table></div>
+<p>주 사본은 0·1·2, 미러와 하위 유형은 각각 0·1로 한정했습니다. 네 가설을 작업 번호만으로 구분하려면 미리 정한 추가 입력이 최소 세 개 필요합니다. 순서를 무시하면 가능한 세 입력의 조합은 10개입니다. 표는 그중 하나입니다.</p>
+
+<h3>준비 함수의 세 플래그로 구별할 수 있는 작업</h3>
+<p>메뉴 시험은 <code>0x655344</code>에서 멈춥니다. 여기서 작업 종류 5와 11의 <code>+0x2080</code>부터 세 바이트는 각각 (1, 0, 0)과 (1, 0, 1)입니다. <a href="pixel-policy.json">종류 0~11의 별도 시험</a>에서 마지막 바이트가 1인 종류는 11뿐입니다. 반대로 0만으로는 종류 5를 특정할 수 없습니다. 종류 5의 세 바이트 중 첫째를 빼면 0과, 둘째를 빼면 7·8과, 셋째를 빼면 11과 구분되지 않습니다.</p>
+<p><a href="capture-prepare.json">준비 함수의 연속 실행 기록</a>에서 종류 5는 앞부분 6·20번, 11은 12·21번입니다. 모두 세 호출 뒤 <code>0x655400</code>에 도달했습니다. 반환까지 확인한 세 건 중에는 11이 한 건 있고 5는 없습니다. 세 자료에서 대조한 공통값은 작업 종류입니다. 메뉴 시험의 객체가 그대로 반환까지 이어졌는지는 미확인입니다.</p>
+<p class="small"><a href="../tools/check_pixel_shift.py">독립 검증 코드</a>는 메뉴 검증기의 구문과 세 JSON의 값을 검사하고, 입력 파일 여섯 개의 해시를 <a href="pixel-shift.json">결과</a>에 남깁니다. 준비 쪽 두 검증기는 해시만 기록합니다. 공개 기록 대조와 모형 계산에 한정하며 원본 펌웨어나 실기를 다시 실행하지 않았습니다. <a href="../tests/test_pixel_shift.py">단위시험</a>도 함께 제공합니다.</p>
 </section>
 
 <section id="recipe">
@@ -580,6 +608,7 @@
 <h2>재현 방법</h2>
 <p>분석 대상은 K-3 II 펌웨어 1.12입니다. 검증기는 복호화한 이미지 <code>decoded.bin</code>을 입력으로 받습니다. 만드는 방법은 <a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>에 있습니다. 원본 코드 실행에는 Unicorn 2.1.4를 썼습니다.</p>
 <pre><code>python verify_superresolution_menu.py decoded.bin --emulate --compare analysis/superresolution-menu.json
+python tools/check_pixel_shift.py --compare analysis/pixel-shift.json
 python verify_buffer_history.py decoded.bin --compare analysis/buffer-history.json
 python verify_scaler_gate.py decoded.bin --compare analysis/scaler-gate.json
 python -m unittest discover -s tests -v
