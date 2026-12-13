@@ -1,5 +1,7 @@
 # PENTAX K-3 II 펌웨어 1.12 분석
 
+**[12월 13일 연구 결산과 미해결 과제](docs/review-20261213.md)** · 2026년 12월 14일 00시(KST) 신규 해석 종료
+
 리코가 배포한 K-3 II 펌웨어 `fwdc230b.bin`의 난독화를 풀고 사진이 만들어져 저장되는 경로와 메뉴·AF·업데이트 코드를 추적한 연구 기록입니다.
 
 **문서는 여기서 읽습니다 → [https://yunhyok.github.io/pentax-k3ii-firmware-analysis/](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/)**
@@ -12,14 +14,14 @@
 
 ## 무엇을 알아냈나
 
-세 기종(K-3 Mark III, K-3 II, Q7)을 같은 네 가지 질문으로 조사합니다. K-3 II에서 온 지점은 다음과 같습니다.
+세 기종(K-3 Mark III, K-3 II, Q7)을 같은 네 가지 질문으로 조사했습니다. K-3 II에서 온 지점은 다음과 같습니다.
 
 | 질문 | 알아낸 것 | 아직 모르는 것 |
 |---|---|---|
 | 펌웨어를 고쳐서 다시 만들 수 있는가 | 난독화를 풀었다 다시 걸면 배포본과 바이트까지 같음. 톤 보간 함수를 C로 다시 짜서 원본 호출 코드와 대조 | 카메라가 수정본을 받아들이는지, 부팅하는지 |
-| 카메라의 색은 어떻게 만들어지는가 | RAW에서 JPEG·SD 저장까지의 처리 단계, Custom Image 11종 색 행렬·감마·CSY·조색 표 추출 및 순수 Python 엔진·DCP 생성(10개 단일 곡선 모드·8,361개 조합 불일치 0건) | 실제 픽셀 처리 결과 및 펌웨어 1.12 카메라 실사 JPEG 대비 ΔE<sub>00</sub> 실측 |
+| 카메라의 색은 어떻게 만들어지는가 | RAW·JPEG 처리와 SD 저장 요청을 구간별로 확인, Custom Image 11종 색 행렬·감마·CSY·조색 표 추출 및 순수 Python 엔진·DCP 생성(10개 단일 곡선 모드·8,361개 조합 불일치 0건) | [1.12 Natural 한 장면](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html)에서 Lightroom 평균 ΔE00 1.99를 측정했습니다. 다른 조건의 색차와 회로 내부 동작은 미확인 |
 | AF 동작을 바꿀 수 있는가 | 렌즈 능력에 따른 구동 방식 분기, AF 요청 계산과 구동 준비 | 실제 모터 이동과 초점 정확도 |
-| K-3 Mark III의 화면을 옮길 수 있는가 | 색공간·RAW 형식 메뉴의 선택·확정·취소와 설정 저장 | 실제 버튼 입력에서 LCD까지 |
+| K-3 Mark III의 화면을 옮길 수 있는가 | 색공간·RAW 형식 메뉴의 선택·확정·취소와 설정 저장 요청 | 실제 버튼 입력에서 LCD까지 |
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
