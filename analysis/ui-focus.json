@@ -1,0 +1,94 @@
+{
+  "scope": "Published verifier sources and records only. No new image analysis, A32 or camera run.",
+  "recorded_image_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/color-ui.json": "058d42aa85c4a87c394432a7fd34bf102352e33f57638b25e0b228a108d12f97",
+    "analysis/ui-resources.json": "2081e7c5eee3504b2f107616404fdfd463d39928adc67597ee424eb6afcbfcc9",
+    "analysis/superresolution-menu.json": "ae24cc50b644713197ab90d14e91297abc2e4cc7d7f8cff2a4de5c2ec15fb298",
+    "verify_color_ui.py": "53d0a8b890487ceb6023d4d250ffd7f14da7381d704892b4fd6a30a60a6b1896",
+    "verify_ui_resources.py": "52591d875c36cd95d483a024ec07d674917319ed9f7814cdde8df8d8e7abd5fd",
+    "verify_superresolution_menu.py": "eba93c0b75531a6d44ad52234500da90991761dfc1d32df241d49cf09741667f"
+  },
+  "checks": {
+    "trials": 8,
+    "selected_by_value_0_1": [
+      3,
+      4
+    ],
+    "without_choice": 1,
+    "picture_and_caption_comparisons_across_phases": 28,
+    "fields": [
+      "wrapper+0x0e",
+      "leaf+0x51",
+      "leaf+0x54 (u16)",
+      "leaf+0x56 (u16)"
+    ],
+    "after_choice_and_reverse": [
+      1,
+      1,
+      100,
+      150
+    ],
+    "after_depart": [
+      0,
+      0,
+      100,
+      100
+    ],
+    "summary": "focus is assembled from expected IDs and pairs. The verifier separately tests memory."
+  },
+  "help_model": {
+    "order": [
+      "fixture",
+      "selected",
+      "opposite"
+    ],
+    "fixture_before_open": [
+      1,
+      0,
+      0
+    ],
+    "after_choice_and_reverse": [
+      "010",
+      "011"
+    ],
+    "possible_departure_triples": 8,
+    "matching_two_phase_pairs": 16,
+    "limit": "Binary completions of the comparisons for one trial, not firmware paths or LCD states."
+  },
+  "lookup": {
+    "id_load_to_lookup_bytes": {
+      "color": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "raw": [
+        8,
+        8,
+        8
+      ],
+      "pixel_shift": [
+        12,
+        8,
+        12,
+        12
+      ]
+    },
+    "lookup_stride_per_id": 24,
+    "fixture_only_widget": "0x01913001",
+    "unverified_predictions": {
+      "record": "0x9a2bf8",
+      "lookup_call": "0x437c4c",
+      "id_load_if_observed_gaps_repeat": [
+        "0x437c44",
+        "0x437c40"
+      ]
+    },
+    "limit": "Extrapolating below the first recorded Color Space ID. No record, type or call verified there."
+  }
+}
