@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 파일 하나가 카드에 쓰이는 단계</a></li><li><a href="#filesystem">카드 용량으로 백엔드를 고르고 백엔드 A는 카드 객체로 이어집니다</a></li><li><a href="#sectors">전체 섹터는 원래 버퍼를, 부분 섹터는 캐시를 카드에 넘깁니다</a></li><li><a href="#sd">두 SD 포트에서 명령과 ADMA2 설명자가 설정됩니다</a></li><li><a href="#storage-spans">SD 명령에서 원래 쓰기 길이를 알 수 있을까</a></li><li><a href="#alternate">색 처리의 대체 출력 평면과 JPEG 목적지의 공유·재시도 조건</a></li><li><a href="#jpeg-layout">예약 영역의 주소로 JPEG 용량 선택을 구별할 수 있을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#verification">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 파일 하나가 카드에 쓰이는 단계</a></li><li><a href="#filesystem">카드 용량으로 백엔드를 고르고 백엔드 A는 카드 객체로 이어집니다</a></li><li><a href="#sectors">전체 섹터는 원래 버퍼를, 부분 섹터는 캐시를 카드에 넘깁니다</a></li><li><a href="#sd">두 SD 포트에서 명령과 ADMA2 설명자가 설정됩니다</a></li><li><a href="#storage-spans">SD 명령에서 원래 쓰기 길이를 알 수 있을까</a></li><li><a href="#alternate">색 처리의 대체 출력 평면과 JPEG 목적지의 공유·재시도 조건</a></li><li><a href="#cpp-planes">첫 출력 주소로 CPP가 읽은 칸을 구별할 수 있을까</a></li><li><a href="#jpeg-layout">예약 영역의 주소로 JPEG 용량 선택을 구별할 수 있을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#verification">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -607,6 +607,42 @@
 </details>
 </section>
 
+<section id="cpp-planes">
+<h2>첫 출력 주소로 CPP가 읽은 칸을 구별할 수 있을까</h2>
+<p class="takeaway"><strong>첫 출력의 숫자만으로는 일반 경로와 마스크 경로를 구별할 수 없습니다.</strong> 첫 출력을 확인한 일곱 사례에서 두 경로 모두 같은 두 종류의 주소 묶음을 남겼습니다. 구별할 수 있는 것은 방금 계산한 주소를 썼는지, 시험 전에 넣은 값을 썼는지입니다.</p>
+<p><span class="badge model">공개 기록 대조</span> <a href="alternate-buffers.json">대체 버퍼 기록</a>과 <a href="../verify_alternate_buffers.py">시험 코드</a>를 대조했습니다. 코드에서 배치 생성과 첫 주소 선택에는 같은 작업 객체를 넘깁니다. 일반 쪽 세 칸은 작업 <code>+0x160</code>부터 시작합니다. 마스크 쪽은 <code>+0x2354</code>가 디스크립터의 시작이고 실제 주소 세 칸은 그보다 4바이트 뒤인 <code>+0x2358</code>부터입니다.</p>
+<div class="table-wrap"><table>
+<caption>첫 출력에 쓰인 주소의 출처. 번호는 JSON에 실린 순서대로 1부터 셉니다.</caption>
+<thead><tr><th scope="col">주소를 채운 쪽</th><th scope="col">일반 쪽 선택</th><th scope="col">마스크 쪽 선택</th></tr></thead>
+<tbody>
+<tr><th scope="row">일반</th><td>1·5번, 계산한 주소</td><td>8번, 미리 넣은 주소</td></tr>
+<tr><th scope="row">마스크</th><td>7번, 미리 넣은 주소</td><td>2·3·4번, 계산한 주소</td></tr>
+</tbody></table></div>
+<p>두 경로에 같은 시작 주소 <code>0x11000103</code>, 크기 19×7, 여백 11을 주었습니다. 어느 쪽을 채워도 계산 결과는 <code>0x11000160</code>, <code>0x11000240</code>, <code>0x110002E0</code>입니다. 채우기 전에는 양쪽에 똑같이 <code>0x11200003</code>, <code>0x11300005</code>, <code>0x11400007</code>을 넣었습니다. 6번은 첫 주소를 대조한 뒤의 출력 분기에 들어가지 않습니다. 시험 코드에서 처리 허용값을 0으로 바꿨고, 두 차례 모두 B2Y 출력 설정 구간을 실행하지 않았습니다.</p>
+<p>기록의 <code>initial_address_source</code>는 시험 코드가 입력 마스크로 정한 이름입니다. <code>planes</code>에는 전달 데이터 <code>+0x2C</code>부터 세 칸을 읽어 일치를 확인한 기대값을, <code>b2y_first_slot</code>에는 가상 출력 레지스터에서 읽은 값을 남겼습니다. 어느 칸을 읽었는지 추적한 메모리 접근 기록은 없습니다.</p>
+
+<h3>두 배치를 함께 둔 시험에서는 구별됩니다</h3>
+<p><a href="superresolution-lifecycle.html#buffers">버퍼 수명 시험</a>에서는 한 작업에 슬롯 4와 17을 함께 두었습니다. <a href="buffer-history.json">두 마스크 전환</a>(<code>0x04 → 0x08</code>, <code>0x40 → 0x80</code>) 모두 첫 평면이 슬롯 17의 <code>0x82000040</code>에서 슬롯 4의 <code>0x81000040</code>으로 바뀝니다. 다른 두 평면도 각각 <code>0x01000000</code>씩 작아집니다. 따라서 생성과 선택이 엇갈릴 때마다 시험용 초기값이 나온다고 일반화할 수 없습니다. 이 시험은 CPP 전달 데이터까지만 대조했습니다.</p>
+<p><a href="jpeg-buffers.json">일반 스케일러 연결 시험</a>은 이미 일반 경로에 들어간 <code>0x6597E0</code>에서 시작합니다. 같은 작업에서 가상 B2Y 레지스터와 스케일러 입력 칸(<code>+0x2144</code>부터)의 세 값을 대조했지만, 여기서는 마스크 선택을 거치지 않았습니다. 대체 버퍼 시험과 이 시험에서 B2Y 설정 구간의 해시가 같아도 서로 다른 실행에서 같은 작업 객체가 이어졌다고 볼 수 없습니다.</p>
+
+<h3>레지스터를 읽은 값이 알려 주는 범위</h3>
+<p>대체 버퍼 시험에서 첫 출력 7회와 두 번째 출력 4회를 순서대로 비교했습니다. 2번과 3번의 첫 출력은 직전 관측과 세 값이 모두 같습니다. 각 사례를 시작할 때 작업 영역을 비우지만 별도로 매핑한 레지스터 영역은 비우지 않습니다. 같은 값을 다시 썼는지, 앞선 값이 남았는지는 읽기값만으로 판정할 수 없습니다.</p>
+<p>이 11회에 <a href="cpp-handoff.json">합성 인계 시험</a>의 두 번째 출력 3회와 일반 스케일러 연결 시험 1회를 더했습니다. 세 평면에 공통으로 2의 거듭제곱 단위 내림을 적용하면 <strong>입출력 45쌍을 모두 만족하는 단위는 8·16·32바이트</strong>입니다. <code>0x11400007 → 0x11400000</code>이 4바이트 이하를, 그대로 남은 <code>0x11000160</code>이 64바이트 이상을 배제합니다.</p>
+<p>별도 근거인 <a href="../verify_alternate_buffers.py">기존 정적 검증기</a>는 <code>0x5506EC</code>, <code>0x550740</code>, <code>0x550794</code>에서 모두 하위 3비트를 지우는 명령을 대조합니다. <a href="output-menu-analysis.html#buffers">기존 8바이트 해석</a>은 이 근거와 일치합니다. 다른 장치인 JPEG 코덱에서는 <code>0x8900400F → 0x89004000</code>이라는 수치만으로도 8바이트 내림을 배제할 수 있습니다. 8바이트 단위라면 끝값이 <code>0x08</code>이어야 합니다.</p>
+
+<h3>경로와 정렬을 함께 구별하는 시험안</h3>
+<p>첫 패스만 허용하고 배치 구분값 0과 1에 각각 시작 주소 <code>0x11000103</code>과 <code>0x11010103</code>을 줍니다. 앞선 시험의 초기 주소 세 개에서 마지막 한 바이트를 일반 쪽은 모두 <code>0x1F</code>, 마스크 쪽은 모두 <code>0x3F</code>로 바꿉니다. 각 배치에서 마스크만 0과 4로 바꾸면 첫 레지스터의 예측값은 아래와 같습니다.</p>
+<div class="table-wrap"><table>
+<caption>미실행 예측. B2Y의 기존 8바이트 내림 조건을 적용했습니다.</caption>
+<thead><tr><th scope="col">배치 구분값</th><th scope="col">마스크 0</th><th scope="col">마스크 4</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td><code>0x11000160</code></td><td><code>0x11200038</code></td></tr>
+<tr><th scope="row">1</th><td><code>0x11200018</code></td><td><code>0x11010160</code></td></tr>
+</tbody></table></div>
+<p>예를 들어 끝값 <code>0x1F</code>는 8·16·32바이트 단위에서 각각 <code>0x18</code>, <code>0x10</code>, <code>0x00</code>이 됩니다. 실행 시에는 같은 작업의 선택 직전 두 주소 묶음, 실제 읽은 칸과 출력 레지스터에 쓴 순서를 함께 기록해야 합니다.</p>
+<p class="small">이번 대조는 공개 검증기와 기록, 합성 주소 계산에 한정합니다. 원본 이미지가 없어 해시를 재측정하거나 원본 명령을 새로 분석·실행하지 못했습니다. 실제 촬영 조건, DMA 전송, 픽셀 및 JPEG 결과는 미확인입니다. <a href="cpp-planes.json">대조 결과</a> · <a href="../tools/check_cpp_planes.py">재현 코드</a> · <a href="../tests/test_cpp_planes.py">단위시험</a></p>
+</section>
+
 <section id="jpeg-layout">
 <h2>예약 영역의 주소로 JPEG 용량 선택을 구별할 수 있을까</h2>
 <p class="takeaway">기존 시험의 두 용량은 273바이트와 301바이트입니다. 어느 쪽을 골라도 다음 영역은 JPEG 목적지에서 304바이트 떨어진 곳에 시작합니다. 32바이트 정렬 때문에 <strong>두 용량 중 무엇을 골랐는지 주소만으로는 알 수 없습니다.</strong></p>
@@ -660,6 +696,9 @@
 <p><a href="#storage-spans">요청 길이와 캐시 대조</a>는 공개 기록과 Python 3.12 표준 라이브러리만으로 재현할 수 있습니다.</p>
 <pre><code>python tools/check_storage_spans.py --compare analysis/storage-spans.json
 python -m unittest discover -s tests -p 'test_storage_spans.py' -v</code></pre>
+<p><a href="#cpp-planes">CPP 첫 출력 대조</a>는 검증기 네 개의 구문과 공개 결과를 읽습니다. 원본 코드를 실행하지 않습니다.</p>
+<pre><code>python tools/check_cpp_planes.py --compare analysis/cpp-planes.json
+python -m unittest discover -s tests -p 'test_cpp_planes.py' -v</code></pre>
 <p><a href="#jpeg-layout">JPEG 배치 대조</a>도 같은 환경에서 실행할 수 있습니다. <a href="alternate-buffers.json">배치 기록</a>과 <a href="store-image-records.json">저장 요청 기록</a>, 두 시험의 <a href="../verify_alternate_buffers.py">배치 코드</a>와 <a href="../verify_store_image_records.py">저장 요청 코드</a>를 읽습니다.</p>
 <pre><code>python tools/check_jpeg_layout.py --compare analysis/jpeg-layout.json
 python -m unittest discover -s tests -p 'test_jpeg_layout.py' -v</code></pre>
@@ -692,6 +731,7 @@ python verify_publication.py</code></pre>
 <li><a href="filesystem-backend.json">filesystem-backend.json</a> — 백엔드 생성·선택, 백엔드 A의 호출열, 전체·부분 섹터와 블록 분할 실행 기록</li>
 <li><a href="sd-controller.json">sd-controller.json</a> — 포트 설정, 카드·호스트 함수표, 명령·ADMA2 설정 14건, CSD 용량 계산</li>
 <li><a href="alternate-buffers.json">alternate-buffers.json</a> — 색 처리 대체 평면 8건, JPEG 목적지 배치·판정·재시도 12건</li>
+<li><a href="cpp-planes.json">CPP 첫 출력 대조</a> · <a href="../verify_buffer_history.py">버퍼 수명</a> · <a href="../verify_jpeg_buffers.py">일반 스케일러 연결</a> · <a href="../verify_cpp_handoff.py">합성 인계</a> 시험 코드</li>
 <li><a href="../verify_filesystem_backend.py">verify_filesystem_backend.py</a> · <a href="../verify_sd_controller.py">verify_sd_controller.py</a> · <a href="../verify_alternate_buffers.py">verify_alternate_buffers.py</a> — 검증 스크립트</li>
 <li><a href="validation.json">validation.json</a> — 저장소 전체의 검증 기록</li>
 <li>SD 규격: <a href="https://www.sdcard.org/downloads/pls/">SD Association 간이 규격</a>(Part 1 Physical Layer, Part A2 SD Host Controller) · <a href="https://www.sdcard.org/developers/sd-standard-overview/capacity-sd-sdhc-sdxc-sduc/">SD Association의 용량 구분</a></li>

@@ -1,0 +1,181 @@
+{
+  "scope": "Published assertions, readbacks and conditional models only. No new firmware run, write trace or camera observation.",
+  "decoded_sha256_as_reported": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/alternate-buffers.json": "9108bb5bb9e8c14b4ace8dc63b6397f6984d17f26b0b60b886e4e1c28c077e7b",
+    "analysis/buffer-history.json": "7e897741df0e4b86bdbe7f559ef4f00af8dc21d1483e0b10f275bbffa6b5b08e",
+    "analysis/jpeg-buffers.json": "da63f7a0cfbfe4ee0a8734ea01be205f5448abe869c3c563a9212e4d56e79b62",
+    "analysis/cpp-handoff.json": "629cf6c74a56f8cdc17fdc6f91022bc9f0eadefee646cad4be2c797825ced5e5",
+    "verify_alternate_buffers.py": "9f8179355a9e3d1addaa9c161b3281a04efa2121f5f81aa5c86cf3f8e65e993c",
+    "verify_buffer_history.py": "c5b2501f67badc72fb49743f7a164f3e490e4896bd9325fe3f4e169b55c50b15",
+    "verify_jpeg_buffers.py": "51fcab450bf36ae7621dadcfb57620c235032930a0e1b25d4fc1ffb5c1d7a5fc",
+    "verify_cpp_handoff.py": "4e51be66bba8b8273a56d458cfaaafa86551a730b1acfe384536cec9045d582b"
+  },
+  "shared_evidence": {
+    "b2y_sha256_as_reported": "a6c9fa1d8a4a40494c8b986c6bfd250fc3869e33fb3576b871fc16a6b0fb10c3",
+    "scaler_sha256_as_reported": "5639b9c9fb5a0247e02fc57af4c37d0a0f272ac757de63e7a7bc5c869743712c",
+    "expected_clear_masks_in_verifier": {
+      "0x5506ec": 7,
+      "0x550740": 7,
+      "0x550794": 7
+    }
+  },
+  "comparison": {
+    "case_numbers_from_one": {
+      "built": {
+        "direct": [
+          1,
+          5
+        ],
+        "masked": [
+          2,
+          3,
+          4
+        ]
+      },
+      "seeded": {
+        "direct": [
+          7
+        ],
+        "masked": [
+          8
+        ]
+      }
+    },
+    "gate_closed_cases": [
+      6
+    ],
+    "built_planes": [
+      "0x11000160",
+      "0x11000240",
+      "0x110002e0"
+    ],
+    "seeded_planes": [
+      "0x11200003",
+      "0x11300005",
+      "0x11400007"
+    ],
+    "buffer_history": {
+      "mask_pairs": [
+        [
+          4,
+          8
+        ],
+        [
+          64,
+          128
+        ]
+      ],
+      "slot4": [
+        "0x81000040",
+        "0x81000260",
+        "0x81000380"
+      ],
+      "slot17": [
+        "0x82000040",
+        "0x82000260",
+        "0x82000380"
+      ]
+    },
+    "alternate_passes": 11,
+    "equal_to_previous_readback_case_and_zero_based_pass": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "alternate_alignment_bytes": [
+      8,
+      16,
+      32
+    ],
+    "b2y_with_handoff_and_direct_controls": {
+      "comparisons": 45,
+      "alignment_bytes": [
+        8,
+        16,
+        32
+      ]
+    },
+    "separate_jpeg_codec": {
+      "comparisons": 8,
+      "alignment_bytes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ]
+    }
+  },
+  "unrun_first_pass_controls": [
+    {
+      "builder_mode": 0,
+      "base": "0x11000103",
+      "mask": "0x0",
+      "payload": [
+        "0x11000160",
+        "0x11000240",
+        "0x110002e0"
+      ],
+      "b2y_if_8": [
+        "0x11000160",
+        "0x11000240",
+        "0x110002e0"
+      ]
+    },
+    {
+      "builder_mode": 0,
+      "base": "0x11000103",
+      "mask": "0x4",
+      "payload": [
+        "0x1120003f",
+        "0x1130003f",
+        "0x1140003f"
+      ],
+      "b2y_if_8": [
+        "0x11200038",
+        "0x11300038",
+        "0x11400038"
+      ]
+    },
+    {
+      "builder_mode": 1,
+      "base": "0x11010103",
+      "mask": "0x0",
+      "payload": [
+        "0x1120001f",
+        "0x1130001f",
+        "0x1140001f"
+      ],
+      "b2y_if_8": [
+        "0x11200018",
+        "0x11300018",
+        "0x11400018"
+      ]
+    },
+    {
+      "builder_mode": 1,
+      "base": "0x11010103",
+      "mask": "0x4",
+      "payload": [
+        "0x11010160",
+        "0x11010240",
+        "0x110102e0"
+      ],
+      "b2y_if_8": [
+        "0x11010160",
+        "0x11010240",
+        "0x110102e0"
+      ]
+    }
+  ]
+}
