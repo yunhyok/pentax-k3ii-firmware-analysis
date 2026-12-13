@@ -1,0 +1,146 @@
+{
+  "scope": "Comparison of public synthetic probes. No new firmware execution or camera data.",
+  "decoded_sha256_as_reported": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "inputs_sha256": {
+    "analysis/alternate-buffers.json": "9108bb5bb9e8c14b4ace8dc63b6397f6984d17f26b0b60b886e4e1c28c077e7b",
+    "analysis/store-image-records.json": "fed0ac0627e33d9792a5833d169c20a3b2b18ebee0abd47a32a38fb78b486f10",
+    "analysis/jpeg-buffers.json": "da63f7a0cfbfe4ee0a8734ea01be205f5448abe869c3c563a9212e4d56e79b62",
+    "verify_alternate_buffers.py": "9f8179355a9e3d1addaa9c161b3281a04efa2121f5f81aa5c86cf3f8e65e993c",
+    "verify_store_image_records.py": "f1196e0a39c101fe58e17309bfe8e74a64fdb50eb38afc9ae8252c20f11a80e6",
+    "verify_jpeg_buffers.py": "51fcab450bf36ae7621dadcfb57620c235032930a0e1b25d4fc1ffb5c1d7a5fc"
+  },
+  "comparison": {
+    "static_setter": {
+      "target": "0x78557c",
+      "initializer": "0x6608a0",
+      "initial": "0x576c54",
+      "retry": "0x57676c"
+    },
+    "alternate": {
+      "output_offset": "0x2600",
+      "destination": "0x12400400",
+      "capacity": 800,
+      "last_selector_count_return": [
+        [
+          0,
+          260,
+          300
+        ],
+        [
+          1,
+          801,
+          100
+        ],
+        [
+          2,
+          800,
+          100
+        ],
+        [
+          9,
+          1,
+          800
+        ]
+      ],
+      "counts_in_both_initial_and_retry_probes": [
+        1,
+        800,
+        801
+      ],
+      "stop": "Direct retry call returns to the harness. No controller or request follows."
+    },
+    "store_image": {
+      "boundary_output_offset": "0x23c4",
+      "connected_after_capture_reset": [
+        {
+          "split": true,
+          "output_offset": "0x23c4",
+          "count": 4660,
+          "capacity_input": 8192,
+          "request_indices": [
+            0
+          ]
+        },
+        {
+          "split": true,
+          "output_offset": "0x23dc",
+          "count": 4096,
+          "capacity_input": 4096,
+          "request_indices": [
+            1
+          ]
+        },
+        {
+          "split": false,
+          "output_offset": "0x23c4",
+          "count": 5497,
+          "capacity_input": 8192,
+          "request_indices": [
+            0,
+            1
+          ]
+        }
+      ],
+      "count_limit_matches_across_reset": [
+        [
+          4096,
+          4096,
+          "0x23dc"
+        ]
+      ],
+      "controller_command": "0x03000002 supplied by probe after initial acceptance"
+    },
+    "separate_jpeg": {
+      "output_offsets": [
+        "0x23c4",
+        "0x23dc"
+      ],
+      "store_lengths": [
+        1193046,
+        493995
+      ],
+      "stop": "Descriptor write stops before the guard. Probe starts controller separately."
+    },
+    "same_output_after_retry_to_request": "unverified"
+  },
+  "conditional_model": {
+    "scope": "Proposed split-output trials only. No execution. Null denotes no matching request.",
+    "capacity": 800,
+    "initial_count": 802,
+    "positive_control_final_and_expected_request": 799,
+    "final_counts": [
+      800,
+      801
+    ],
+    "possible_request_length_pairs": [
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        800
+      ],
+      [
+        null,
+        801
+      ],
+      [
+        800,
+        null
+      ],
+      [
+        800,
+        800
+      ],
+      [
+        800,
+        801
+      ]
+    ],
+    "distinct_predictions_per_single_trial": [
+      2,
+      3
+    ]
+  }
+}
