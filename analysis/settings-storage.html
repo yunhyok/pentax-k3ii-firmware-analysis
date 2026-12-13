@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 설정을 왜 두 벌로 두는가</a></li><li><a href="#layout">섹터 13과 22에 같은 구조의 설정 복사본이 있습니다</a></li><li><a href="#select">읽을 복사본은 두 단계로 고릅니다</a></li><li><a href="#save">내용이 달라졌을 때만 반대쪽 섹터에 쓰기를 요청합니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 설정을 왜 두 벌로 두는가</a></li><li><a href="#layout">섹터 13과 22에 같은 구조의 설정 복사본이 있습니다</a></li><li><a href="#select">읽을 복사본은 두 단계로 고릅니다</a></li><li><a href="#save">내용이 달라졌을 때만 반대쪽 섹터에 쓰기를 요청합니다</a></li><li><a href="#menu-save">메뉴에서 고른 값으로 저장 요청을 알아낼 수 있을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -31,7 +31,8 @@
 <li>읽을 복사본은 <strong>두 단계</strong>로 고릅니다. 메타데이터 블록의 마커와 세대 카운터로 한쪽을 고르고 주 설정 블록의 마커로 한 번 더 보정합니다. 주 설정이 양쪽 다 무효이면 펌웨어 기본값을 읽습니다.</li>
 <li>저장할 때는 메타데이터가 고른 섹터에 RAM의 세 블록을 덮어 원래 내용과 비교합니다. <strong>같으면 쓰기를 요청하지 않습니다.</strong> 다르면 세대 카운터를 1 올리고 <strong>반대쪽 섹터</strong>에 쓰기를 요청합니다.</li>
 <li>두 단계의 선택이 서로 다른 섹터를 가리킬 수 있습니다. 그 경우 유효한 주 설정이 있는 유일한 섹터가 쓰기 대상이 됐습니다. 이 경로가 마지막 유효 복사본을 항상 남겨 둔다고 말할 수 없습니다.</li>
-<li>원본 함수 실행 29건으로 확인했습니다. 실제 플래시 기록, 전원 차단 뒤 복구, 재부팅 뒤 설정 유지는 확인하지 않았습니다.</li>
+<li><a href="#menu-save">메뉴와 저장 시험의 공개 기록을 대조</a>하면 설정이 같아도 섹터 요청의 목적지가 갈리는 사례가 있습니다.</li>
+<li>기존 시험은 원본 함수를 29건 실행했습니다. 실제 플래시 기록, 전원 차단 뒤 복구, 재부팅 뒤 설정 유지는 확인하지 않았습니다.</li>
 </ul>
 </section>
 
@@ -180,7 +181,7 @@
 <dt>RAM 주소 연결</dt><dd>구간 <code>0x700770</code>…<code>0x700788</code>이 메뉴 설정 객체 <code>+0xC</code>에 <code>0x404A4F20</code>을 저장</dd>
 <dt>현재값으로 복사</dt><dd><code>0x7007A4</code>가 <code>0x23B4</code>바이트를 객체 <code>+0x14</code>로 복사</dd>
 <dt>설정 쓰기 함수</dt><dd><code>0x700E84</code>. 하위 저장 함수 <code>0x6FE52C</code>가 현재값과 RAM 사본에 각각 한 번 호출됨</dd>
-<dt>설정 바이트의 위치</dt><dd>주 설정 블록의 <code>0x588</code> + 설정 번호. 검증기는 이 위치에 초기값을 넣음</dd>
+<dt>설정 바이트의 위치</dt><dd>이 저장 시험의 뱅크 0에서는 주 설정 블록의 <code>0x588</code> + 설정 번호. 검증기는 이 위치에 초기값을 넣음</dd>
 <dt>배포 파일의 두 섹터</dt><dd>파일 오프셋 <code>0x1A0000</code>과 <code>0x2C0000</code>의 128KiB가 동일. SHA-256 <code class="wrap">3b72a2a03c85dfef4353cd8d2dc2aee45b1761205ed6c3085932df456e13d327</code></dd>
 <dt>정적 대조</dt><dd>워드 12개, 분기 14곳, 코드 구간 12개의 SHA-256(값은 <a href="settings-storage.json">settings-storage.json</a>의 <code>range_hashes</code>)</dd>
 </dl>
@@ -392,6 +393,57 @@
 </details>
 </section>
 
+<section id="menu-save">
+<h2>메뉴에서 고른 값으로 저장 요청을 알아낼 수 있을까</h2>
+<p class="takeaway">메뉴 시험과 저장 시험에서 <strong>설정 번호·초깃값·선택값</strong>이 같은 34쌍 중 10쌍은 메뉴가 RAM 설정을 쓰지 않았는데도 저장 시험에는 섹터 요청이 있습니다. 또 저장 시험 두 건은 <strong>준비 버퍼의 해시와 세대, 반환값까지 같지만 쓰기 대상이 서로 반대</strong>입니다.</p>
+<p>이번에는 공개한 JSON 여섯 개와 각 시험 코드를 대조했습니다. 원본 파일이 없어 복호화본의 SHA-256은 기록끼리만 비교했습니다. 원본 코드를 새로 실행하거나 실기에서 시험하지 않았습니다.</p>
+
+<h3>일치하는 쌍의 수가 같아도 사례는 다릅니다</h3>
+<p><a href="color-ui.json">색공간 8건</a>과 <a href="ui-resources.json">RAW 형식 12건</a>은 메뉴에서 RAM까지의 시험입니다. <a href="settings-storage.json">저장 11건</a>은 설정 쓰기 함수에 값을 직접 넣고 저장 함수까지 실행했습니다. 메뉴 한 건에 저장 한 건을 짝지은 220쌍 중 설정 번호가 같은 쌍은 92쌍, 초깃값까지 같은 쌍은 49쌍입니다. 아래 세 줄은 이 49쌍에서 각각 다시 셌습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>저장 시험의 설정 쓰기 인수와 일치한 메뉴 값</caption>
+<thead><tr><th scope="col">비교한 메뉴 값</th><th scope="col">일치한 쌍</th><th scope="col">그중 저장 시험에 섹터 요청이 있는 쌍</th><th scope="col">그중 메뉴가 RAM 설정을 쓰지 않은 쌍</th></tr></thead>
+<tbody>
+<tr><th scope="row">명시적으로 고른 값</th><td>34</td><td>32</td><td>10</td></tr>
+<tr><th scope="row">동작 직후 화면 임시값</th><td>34</td><td>31</td><td>9</td></tr>
+<tr><th scope="row">동작 뒤 RAM 설정값</th><td>27</td><td>22</td><td>0</td></tr>
+</tbody></table></div>
+<p>첫 두 줄의 공통 부분은 33쌍입니다. 나머지 한 쌍씩이 바뀝니다. PEF에서 DNG를 고르고 동작 15를 준 경우에는 임시값이 0으로 복원돼 DNG 저장 시험과의 일치가 사라집니다. 반대로 AdobeRGB에서 선택 없이 확정한 경우에는 명시적 선택값이 없지만 임시값 1이 AdobeRGB 유지 시험과 맞습니다.</p>
+<p>둘째 줄의 9쌍은 색공간 취소 두 건에서 7쌍과 1쌍, RAW의 다른 항목에 적용한 한 건에서 1쌍입니다. 예를 들어 PEF에서 DNG를 고르고 동작 6을 주면 대상 항목이 <code>0x0150000A</code>일 때와 <code>0x0150000B</code>일 때 모두 임시값은 1입니다. 첫 경우에만 RAM 설정이 1로 바뀝니다. <a href="ui-resources.html">RAW 형식</a>과 <a href="color-ui.html">색공간</a>의 취소 시점도 다릅니다. 두 메뉴 모두 뱅크 2에서 1을 열어 0을 고르고 동작 3을 주면 RAM은 1입니다. RAW는 임시값도 바로 1이 되고 색공간은 0으로 남았다가 다시 열면 1이 됩니다.</p>
+
+<h3>뱅크가 같다는 조건과 활성 인덱스가 같다는 조건</h3>
+<p><a href="../verify_settings_storage.py">저장 시험 코드</a>는 활성 인덱스에 0을 넣고 설정 쓰기 함수 <code>0x700E84</code>를 부릅니다. 현재값과 미러를 대상으로 한 두 호출 모두 뱅크 0을 쓰는지 검사합니다. 이 조건은 저장 결과 JSON의 사례별 필드에 없어 공개 시험 코드의 구문을 따로 확인했습니다.</p>
+<p>RAM 값까지 맞은 27쌍 중 같은 뱅크를 쓰는 쌍은 17쌍입니다. 색공간 취소와 sRGB 유지가 짝지어진 한 쌍은 메뉴 쪽에서 쓰기가 없었습니다. 이를 제외하면 두 위치에 모두 쓴 <strong>16쌍</strong>이 남습니다. 아래의 ‘요청’은 각 쌍에서 저장 시험 쪽에 기록된 요청만 셉니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>설정 번호·초깃값·RAM 결과·뱅크와 두 위치 쓰기가 모두 맞는 경우</caption>
+<thead><tr><th scope="col">메뉴 동작</th><th scope="col">메뉴 활성 인덱스</th><th scope="col">메뉴 건수 × 저장 건수</th><th scope="col">요청이 있는 쌍</th></tr></thead>
+<tbody>
+<tr><th scope="row">sRGB → AdobeRGB</th><td>1</td><td>1 × 7</td><td>7</td></tr>
+<tr><th scope="row">PEF → DNG</th><td>1</td><td>7 × 1</td><td>7</td></tr>
+<tr><th scope="row">sRGB 재확정</th><td>0</td><td>1 × 1</td><td>0</td></tr>
+<tr><th scope="row">AdobeRGB에서 선택 없이 확정</th><td>1</td><td>1 × 1</td><td>0</td></tr>
+</tbody></table></div>
+<p>16쌍에 참여한 서로 다른 사례는 메뉴 10건, 저장 10건입니다. 색공간과 RAW 형식은 인덱스 0과 1이 모두 뱅크 0을 가리킵니다. <strong>활성 인덱스까지 같아야 한다면 sRGB 재확정 한 쌍만 남고 섹터 요청은 없습니다.</strong> 이 한 쌍도 별개 실행입니다. 나머지 쌍을 배제한 조건은 비교를 위한 것으로, 실제 저장에 인덱스 유지가 필요하다는 뜻은 아닙니다.</p>
+
+<h3>같은 준비 버퍼 해시로는 A와 B를 가를 수 없습니다</h3>
+<p>이번에는 저장 시험 안에서만 비교했습니다. 두 사례 모두 뱅크 0에서 색공간 <code>0x15C</code>를 0에서 1로 바꿨습니다. 세대는 5에서 6으로 올랐고 반환값은 0이었습니다. 두 요청은 128KiB로 길이가 같고 <a href="menu-save.json">준비 버퍼 SHA-256</a>도 <code>5ff5acf265e1013f…</code>로 시작해 64자리 모두 일치합니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>두 저장 시험의 섹터 요청에서 서로 다른 필드는 목적지 하나입니다</caption>
+<thead><tr><th scope="col">저장 사례</th><th scope="col">메타데이터가 고른 바탕</th><th scope="col">쓰기 요청 대상</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>color_adobergb_a_to_b</code></th><td>A · 섹터 13</td><td>B · 섹터 22 · <code>0x022C0000</code></td></tr>
+<tr><th scope="row"><code>color_adobergb_b_to_a</code></th><td>B · 섹터 22</td><td>A · 섹터 13 · <code>0x021A0000</code></td></tr>
+</tbody></table></div>
+<p>목적지는 설정 뱅크와 별개로 메타데이터가 고른 바탕의 반대편입니다. <a href="#mixed">주 설정 선택이 엇갈린 사례</a>에서는 주 설정을 읽은 B가 다시 요청 대상입니다. 또 첫 줄과 요청의 모든 필드가 같은 세 시험은 쓰기 함수에 넣어 준 결과에 따라 1·2·3을 반환했습니다. 요청만으로는 반환값도 물리 기록 여부도 결정할 수 없습니다.</p>
+
+<details class="evidence"><summary>다른 메뉴와 구분할 단서와 조건부 주소 계산</summary>
+<p><a href="ui-dispatch.json">상위 메뉴의 동작 0x1D</a>는 색공간 화면을 요청합니다. 깨움 값이 2와 <code>0x800</code>으로 같아도 대기칸이 차 있으면 대상 <code>0x55</code>가 남고 비어 있으면 <code>0xB4</code>로 바뀝니다. 필터의 공유 상태 키에도 <code>0x1D</code>라는 숫자가 쓰이지만 동작과는 역할이 다릅니다. 같은 동작 번호를 받은 RAW 형식과 <a href="superresolution-menu.json">Pixel Shift</a>의 별도 시험에서는 활성 인덱스가 1이고 RAM 결과가 1이어도 각각 뱅크 0과 1에 기록됩니다. <a href="menu-events.json">Custom Image</a>의 Bright 1과 Natural 0은 매개변수 <code>0x39</code>의 선택값입니다. 이들 숫자가 같다는 이유로 저장 사례를 늘리지는 않았습니다.</p>
+<p><span class="badge model">모델</span> 설정별 뱅크 표를 적용해 미러의 바이트 위치를 <code>0x588 + 설정 번호 + 0x418 × 뱅크</code>로 계산했습니다. 인덱스 0과 1 모두 색공간은 <code>+0x6E4</code>, RAW 형식은 <code>+0x61F</code>입니다. 동일 인덱스에서 두 위치를 함께 봐도 8개 인덱스에 7가지 조합입니다. Pixel Shift는 0과 1에서 <code>+0x620</code>과 <code>+0xA38</code>로 갈리며 이 설정의 위치만으로도 8가지가 구별됩니다. 이는 주소를 관측한다는 가정 아래의 계산입니다. 이 11건에는 Pixel Shift의 섹터 저장 시험이 없습니다.</p>
+<p>설정 객체에서 주 설정의 복사 범위는 <code>+0x14</code>부터 <code>+0x23C7</code>까지입니다. 활성 인덱스 <code>+0x23C8</code>은 그 바로 다음 바이트라 이 복사만으로는 인덱스가 복원됐다고 볼 수 없습니다.</p>
+</details>
+<p>다음 검증에서는 한 실행에서 메뉴 항목과 동작, 활성 인덱스, 미러의 쓰기 주소와 값, 저장 함수를 부른 시점, 메타데이터 선택과 요청 목적지를 함께 추적해야 합니다. 변경 후 확정·같은 값 재확정·취소를 나눠 저장 함수가 호출되지 않은 경우와 호출됐지만 요청이 없었던 경우부터 구별할 수 있습니다.</p>
+</section>
+
 <section id="limits">
 <h2>한계와 남은 과제</h2>
 <p>이 결과는 보존 섹터 13과 22가 설정 저장에 쓰인다는 것과, 복사본 선택·쓰기 요청의 규칙을 좁힌 것입니다. 함수 단위의 재현 29건과 물리 저장의 검증은 다른 문제입니다.</p>
@@ -406,6 +458,10 @@
 
 <section id="reproduce">
 <h2>재현 방법</h2>
+<p><a href="#menu-save">메뉴와 저장 시험의 대조</a>는 펌웨어 없이 Python 3.12 표준 라이브러리만으로 재현할 수 있습니다.</p>
+<pre><code>python tools/check_menu_save.py --compare analysis/menu-save.json
+python -m unittest discover -s tests -p 'test_menu_save.py' -v</code></pre>
+<h3>원본 코드로 실행한 기존 저장 시험</h3>
 <p>검증기는 복호화한 펌웨어(<a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>)를 입력으로 받습니다. Unicorn 2.1.4에서 주 설정 선택 8건, 세대 선택 10건, 설정 변경과 저장을 이은 11건을 실행합니다. 원본 객체의 가상 함수 표와 읽기·복사·설정·준비·비교 명령을 그대로 썼습니다.</p>
 <dl class="kv">
 <dt>복호화 파일 SHA-256</dt><dd><code class="wrap">1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc</code></dd>
@@ -421,6 +477,8 @@ python verify_color_ui.py .private/decoded/decoded.bin --compare analysis/color-
 <section id="refs">
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
+<li><a href="menu-save.json">메뉴와 저장 시험 대조 결과</a> · <a href="../tools/check_menu_save.py">재현 코드</a> · <a href="../tests/test_menu_save.py">교집합과 반례 검사</a></li>
+<li><a href="ui-resources.json">RAW 형식 기록</a> · <a href="../verify_ui_resources.py">RAW 형식 시험 코드</a> · <a href="../verify_color_ui.py">색공간 시험 코드</a></li>
 <li><a href="settings-storage.json">settings-storage.json</a> — 블록 위치와 RAM 주소, 배포 파일의 섹터 해시, 선택 8건·세대 10건·저장 11건의 결과</li>
 <li><a href="../verify_settings_storage.py">verify_settings_storage.py</a> — 실행 경계, 대체한 함수, 사례마다의 단정 검사</li>
 <li><a href="installation.json">installation.json</a> — 업데이트 루틴의 섹터 순서 검증</li>

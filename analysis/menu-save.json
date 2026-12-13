@@ -1,0 +1,252 @@
+{
+  "scope": "Separate public records. No firmware execution, menu-to-save trace or physical I/O.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_sha256": {
+    "color-ui.json": "058d42aa85c4a87c394432a7fd34bf102352e33f57638b25e0b228a108d12f97",
+    "ui-resources.json": "2081e7c5eee3504b2f107616404fdfd463d39928adc67597ee424eb6afcbfcc9",
+    "settings-storage.json": "79269728cc4ef054ccc38155955222527cbbbaf677d1c23ce70527bf4131e30d",
+    "ui-dispatch.json": "3877daf2249ce24fa9efa3860d6393019a601bfed4bea3efbae4fa2a6356eb1a",
+    "superresolution-menu.json": "ae24cc50b644713197ab90d14e91297abc2e4cc7d7f8cff2a4de5c2ec15fb298",
+    "menu-events.json": "91f08ebbff59d1a1383366b6c786a48a7a1278d2dea547204b5af26c5ee63392",
+    "verify_color_ui.py": "53d0a8b890487ceb6023d4d250ffd7f14da7381d704892b4fd6a30a60a6b1896",
+    "verify_ui_resources.py": "52591d875c36cd95d483a024ec07d674917319ed9f7814cdde8df8d8e7abd5fd",
+    "verify_settings_storage.py": "dc43d065267d7cf6a3f8cfdee51386f33b867c69bff68bd832a48dee26965f99",
+    "verify_ui_dispatch.py": "36f87df1578f92716d131d5097f3d4f9dc6ee9b61571a19ff519b8c2cf33f290",
+    "verify_superresolution_menu.py": "eba93c0b75531a6d44ad52234500da90991761dfc1d32df241d49cf09741667f",
+    "verify_menu_events.py": "54944eb7f44962581852ac62776d5e8c6b2f5b61488aa3756433ecfa411f23c6"
+  },
+  "row_ids": "C/R are 1-based lifecycle_cases/event_cases rows. Choice excludes absent events.",
+  "save_fixture_from_verifier": {
+    "active_index": 0,
+    "bank": 0,
+    "setter": "0x700e84"
+  },
+  "storage_controls": {
+    "same_staged_sha256": "5ff5acf265e1013f2a62f35bbd25a4944d12c3e1830ac9e732faaf639c7aa677",
+    "same_key_initial_value_before_after": [
+      348,
+      0,
+      1,
+      5,
+      6
+    ],
+    "destination_and_return": {
+      "color_adobergb_a_to_b": [
+        "0x22c0000",
+        0
+      ],
+      "color_adobergb_b_to_a": [
+        "0x21a0000",
+        0
+      ],
+      "write_status_1": [
+        "0x22c0000",
+        1
+      ],
+      "write_status_2": [
+        "0x22c0000",
+        2
+      ],
+      "write_status_3": [
+        "0x22c0000",
+        3
+      ]
+    }
+  },
+  "projections": {
+    "cross_product": 220,
+    "key": 92,
+    "key_initial": 49,
+    "key_initial_and": {
+      "choice": {
+        "pairs": 34,
+        "save_side_requested": 32,
+        "requested_but_menu_did_not_write": 10
+      },
+      "pending": {
+        "pairs": 34,
+        "save_side_requested": 31,
+        "requested_but_menu_did_not_write": 9
+      },
+      "ram": {
+        "pairs": 27,
+        "save_side_requested": 22,
+        "requested_but_menu_did_not_write": 0
+      }
+    },
+    "choice_only_vs_pending": [
+      [
+        "R11",
+        "raw_dng_a_to_b"
+      ]
+    ],
+    "pending_only_vs_choice": [
+      [
+        "C7",
+        "same_color_adobergb"
+      ]
+    ],
+    "pending_only_vs_ram": [
+      [
+        "C3",
+        "color_adobergb_a_to_b"
+      ],
+      [
+        "C3",
+        "color_adobergb_b_to_a"
+      ],
+      [
+        "C3",
+        "generation_rollover"
+      ],
+      [
+        "C3",
+        "metadata_a_main_b"
+      ],
+      [
+        "C3",
+        "write_status_1"
+      ],
+      [
+        "C3",
+        "write_status_2"
+      ],
+      [
+        "C3",
+        "write_status_3"
+      ],
+      [
+        "C4",
+        "color_srgb_a_to_b"
+      ],
+      [
+        "R12",
+        "raw_dng_a_to_b"
+      ]
+    ],
+    "ram_only_vs_pending": [
+      [
+        "C3",
+        "same_color_srgb"
+      ],
+      [
+        "C4",
+        "same_color_adobergb"
+      ]
+    ],
+    "ram_and_bank": 17,
+    "ram_bank_and_both_stores": {
+      "pairs": 16,
+      "menu_rows": 10,
+      "save_rows": 10,
+      "save_side_requested": 14,
+      "by_menu_row": {
+        "C1": [
+          "color_adobergb_a_to_b",
+          "color_adobergb_b_to_a",
+          "write_status_1",
+          "write_status_2",
+          "write_status_3",
+          "generation_rollover",
+          "metadata_a_main_b"
+        ],
+        "C5": [
+          "same_color_srgb"
+        ],
+        "C7": [
+          "same_color_adobergb"
+        ],
+        "R1": [
+          "raw_dng_a_to_b"
+        ],
+        "R2": [
+          "raw_dng_a_to_b"
+        ],
+        "R3": [
+          "raw_dng_a_to_b"
+        ],
+        "R4": [
+          "raw_dng_a_to_b"
+        ],
+        "R5": [
+          "raw_dng_a_to_b"
+        ],
+        "R6": [
+          "raw_dng_a_to_b"
+        ],
+        "R7": [
+          "raw_dng_a_to_b"
+        ]
+      }
+    },
+    "also_same_active_index": [
+      [
+        "C5",
+        "same_color_srgb"
+      ]
+    ]
+  },
+  "separate_controls": {
+    "parent_action_and_unrelated_filter_key": 29,
+    "same_wake_flags": [
+      2,
+      2048
+    ],
+    "pending_targets_busy_empty": [
+      85,
+      180
+    ],
+    "same_action_raw_and_pixel_shift_banks": [
+      0,
+      1
+    ],
+    "custom_image_parameter": 57,
+    "custom_image_binary_selector_examples": {
+      "Bright": 1,
+      "Natural": 0
+    }
+  },
+  "conditional_layout": {
+    "condition": "Observe the addressed mirror byte offsets at one common active index. No assumption of a Pixel Shift sector save or an actual change of value.",
+    "mirror_offsets_by_active_index": {
+      "0x15c": [
+        "0x6e4",
+        "0x6e4",
+        "0xf14",
+        "0x132c",
+        "0x1744",
+        "0x1b5c",
+        "0x1f74",
+        "0x238c"
+      ],
+      "0x97": [
+        "0x61f",
+        "0x61f",
+        "0xe4f",
+        "0x1267",
+        "0x167f",
+        "0x1a97",
+        "0x1eaf",
+        "0x22c7"
+      ],
+      "0x98": [
+        "0x620",
+        "0xa38",
+        "0xe50",
+        "0x1268",
+        "0x1680",
+        "0x1a98",
+        "0x1eb0",
+        "0x22c8"
+      ]
+    },
+    "distinct_color_raw_pairs": 7,
+    "distinct_pixel_shift_alone": 8,
+    "distinct_triples_with_pixel_shift": 8,
+    "profile_live_range_half_open": [
+      "0x14",
+      "0x23c8"
+    ],
+    "active_index_offset": "0x23c8"
+  }
+}
