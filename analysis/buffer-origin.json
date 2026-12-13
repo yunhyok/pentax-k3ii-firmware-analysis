@@ -1,0 +1,137 @@
+{
+  "scope": "Independent public fixtures. Numeric matches do not link frames or prove pixel equality.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_verifier_sha256": {
+    "verify_capture_prepare.py": "b67dfea6b84d2b2204da159a38999b5bb2edb6262411cebcf2376ee692ce252d",
+    "verify_buffer_history.py": "c5b2501f67badc72fb49743f7a164f3e490e4896bd9325fe3f4e169b55c50b15",
+    "verify_jpeg_buffers.py": "51fcab450bf36ae7621dadcfb57620c235032930a0e1b25d4fc1ffb5c1d7a5fc",
+    "verify_alternate_buffers.py": "9f8179355a9e3d1addaa9c161b3281a04efa2121f5f81aa5c86cf3f8e65e993c",
+    "verify_store_image_records.py": "f1196e0a39c101fe58e17309bfe8e74a64fdb50eb38afc9ae8252c20f11a80e6"
+  },
+  "layout_comparison": {
+    "prepare_cases": 3,
+    "common_supplied_plane_offset": "0x160",
+    "same_synthetic_capture_base": "0x10040000",
+    "common_record_offsets": [
+      "0xa860",
+      "0xac5c",
+      "0xb058",
+      "0xb454",
+      "0xb850",
+      "0xbc4c"
+    ],
+    "common_jpeg_input_offsets": [
+      "0x21b0",
+      "0x21cc"
+    ],
+    "same_ordinary_plane_triplet": false
+  },
+  "independent_pool_and_jpeg": {
+    "attached_pool_intersections": {
+      "separate_alignment_probe": [],
+      "codec_destination_register": [
+        "0x86001000",
+        "0x86002000"
+      ],
+      "store_source": [
+        "0x86002000"
+      ]
+    },
+    "store_minus_register_bytes": [
+      15,
+      0
+    ],
+    "slot4_reissued_base_matches": 0
+  },
+  "independent_controls": {
+    "other_layout_flags_with_equal_addresses": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "count_boundary_cases": 3,
+    "other_initial_gate_cases": 4
+  },
+  "bridge_capacity_inputs": [
+    8192,
+    4096
+  ],
+  "bridge_cases": {
+    "split": {
+      "injected_counts": [
+        4660,
+        4096
+      ],
+      "second_length_stores": [
+        4096
+      ],
+      "requested_addresses": [
+        "0x11000010",
+        "0x11002010"
+      ],
+      "request_lengths": [
+        4660,
+        4096
+      ],
+      "second_request_minus_capacity_inputs": [
+        -4096,
+        0
+      ]
+    },
+    "shared": {
+      "injected_counts": [
+        5497
+      ],
+      "second_length_stores": [
+        0,
+        5497
+      ],
+      "requested_addresses": [
+        "0x11000010",
+        "0x11000010"
+      ],
+      "request_lengths": [
+        5497,
+        5497
+      ],
+      "second_request_minus_capacity_inputs": [
+        -2695,
+        1401
+      ]
+    }
+  },
+  "conditional_model": {
+    "assumptions": "Ordinary layout only, no address wrap, positive initial counts within their own capacities, no retry. Split (x,y) or shared (x,x) only.",
+    "split_pairs": 33554432,
+    "shared_pairs": 8192,
+    "ambiguous_pairs": 4096,
+    "split_only_pairs": 33550336,
+    "shared_only_pairs": 4096,
+    "equal_length_overlap_inclusive": [
+      1,
+      4096
+    ],
+    "unknown_base_witness": {
+      "shared_base": "0x11000003",
+      "shared_destinations": [
+        "0x11000010",
+        "0x11000010"
+      ],
+      "split_base": "0x10ffe003",
+      "split_destinations": [
+        "0x10ffe010",
+        "0x11000010"
+      ],
+      "same_second_request_and_both_lengths": 4096
+    }
+  }
+}

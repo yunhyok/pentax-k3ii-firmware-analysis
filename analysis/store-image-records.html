@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 저장 작업에 넘겨야 하는 것</a></li><li><a href="#records">생성부터 저장 준비까지 같은 여섯 레코드를 다시 씁니다</a></li><li><a href="#request">저장 이벤트에서 요청 슬롯까지 같은 레코드 주소가 유지됩니다</a></li><li><a href="#jpeg">JPEG 완료 코드가 만든 길이가 같은 객체의 저장 요청까지 이어집니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 저장 작업에 넘겨야 하는 것</a></li><li><a href="#records">생성부터 저장 준비까지 같은 여섯 레코드를 다시 씁니다</a></li><li><a href="#request">저장 이벤트에서 요청 슬롯까지 같은 레코드 주소가 유지됩니다</a></li><li><a href="#jpeg">JPEG 완료 코드가 만든 길이가 같은 객체의 저장 요청까지 이어집니다</a></li><li><a href="#buffer-origin">둘째 저장 요청은 어느 JPEG 완료값을 담고 있을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -30,6 +30,7 @@
 <li>촬영 객체에는 <strong>레코드 여섯 개가 내장</strong>되어 있습니다. 생성, 준비 함수의 초기화, 저장 준비가 모두 같은 주소의 레코드를 다시 씁니다. 일곱 조건으로 확인했습니다.</li>
 <li>저장 준비 코드가 보내는 이벤트는 이 레코드들의 묶음을 가리킵니다. 받는 쪽은 레코드 하나를 고르고 <strong>요청 객체의 네 슬롯에 그 레코드 안의 주소 네 개</strong>를 등록합니다. 슬롯 2가 주 버퍼의 주소와 길이를 담습니다.</li>
 <li>JPEG 완료 코드가 장치 카운터에서 읽은 길이는 원본 저장 명령들을 거쳐 <strong>같은 촬영 객체의 저장 요청 슬롯 2까지 같은 값</strong>으로 전달됐습니다. 별도의 두 사례에서 확인한 결과입니다.</li>
+<li><a href="#buffer-origin">둘째 저장 요청의 길이</a>가 둘째 용량보다 1,401 큰 사례가 있습니다. 첫째 출력 하나에서 두 요청을 만든 경우였습니다.</li>
 <li>장치 카운터는 시험용으로 넣은 값입니다. 큐 전달과 호출자 상태는 준비했고 실제 압축·파일 쓰기·SD 기록은 실행하지 않았습니다.</li>
 </ul>
 </section>
@@ -412,6 +413,53 @@
 </details>
 </section>
 
+<section id="buffer-origin">
+<h2>둘째 저장 요청은 어느 JPEG 완료값을 담고 있을까</h2>
+<p class="takeaway">저장 요청의 인덱스 1은 둘째 레코드를 고릅니다. 그 안의 길이는 첫째 출력에서 올 수도 있습니다. 공개 시험의 용량을 적용하면 두 길이가 똑같이 1~4,096일 때는 둘째 주소까지 알아도 두 출처가 모두 가능합니다. 첫 목적지를 모르는 경우입니다.</p>
+<p><span class="badge model">공개 기록 대조</span> 앞 절의 <a href="store-image-records.json">두 연결 사례</a>를 <a href="../verify_store_image_records.py">시험 코드의 입력</a>과 다시 맞췄습니다. 이번 대조에는 원본 이미지가 없어 SHA-256을 실측하거나 원본 명령을 다시 실행하지 못했습니다. 아래 숫자는 합성 입력을 쓴 PC 실행 기록과 그 기록에 근거한 계산입니다.</p>
+
+<h3>둘째 용량보다 1,401 큰 값이 나온 이유</h3>
+<p>시험에서 넣은 용량은 첫째 8,192(<code>CAP+0x2E4</code>), 둘째 4,096(<code>+0x2E8</code>)입니다. 저장 요청을 만든 두 번의 호출은 각각 레코드 0과 1을 고르도록 시험 코드가 인수를 지정했습니다. 두 레코드 모두 주 버퍼를 가리키는 칸은 요청 슬롯 2입니다.</p>
+<div class="table-wrap"><table>
+<caption>같은 시험 안에서 완료 카운터와 둘째 요청을 대조한 결과</caption>
+<thead><tr><th>배치</th><th>공급한 완료값</th><th>둘째 길이 필드 <code>+0x2F0</code>에 쓴 순서</th><th>둘째 요청의 주소와 길이</th></tr></thead>
+<tbody>
+<tr><th scope="row">분리</th><td>4,660과 4,096</td><td>4,096</td><td><code>0x11002010</code>에서 4,096</td></tr>
+<tr><th scope="row">공유</th><td>첫째 5,497만 공급</td><td>0 → 5,497</td><td><code>0x11000010</code>에서 5,497</td></tr>
+</tbody></table></div>
+<p>공유 사례의 둘째 요청을 둘째 출력의 독립된 압축 결과로 세면 길이가 용량보다 1,401 큽니다. 실제로 이 시험에서 길이 검사를 거친 출력은 첫째 하나이며 그 길이는 첫째 용량보다 2,695 작습니다. <code>0x65E178</code>에서 둘째 필드에 0을 쓴 뒤 <code>0x65E1A0</code>에서 첫 길이를 다시 썼습니다. 두 요청의 시작 주소도 같습니다. 이 차이만으로 버퍼 범위를 넘는 쓰기를 추론할 수 없습니다. 시험에서는 압축 데이터를 쓰거나 읽지 않았습니다.</p>
+
+<h3>두 길이와 둘째 주소까지 같게 만드는 반례</h3>
+<p><span class="badge model">조건부 계산</span> 일반 배치에서 출력마다 첫 시도에 <code>0 &lt; 길이 ≤ 해당 용량</code>을 만족한다고 가정합니다. 분리하면 두 출력이 독립적으로 길이를 내고, 공유하면 첫 길이를 두 번 씁니다. 두 경우만 비교하며 재시도와 주소 넘침은 제외합니다.</p>
+<ul>
+<li>분리할 때 가능한 길이쌍 <code>(x, y)</code>는 8,192 × 4,096 = 33,554,432개입니다. 공유할 때의 <code>(x, x)</code>는 8,192개입니다.</li>
+<li>두 경우에 모두 가능한 쌍은 <code>(1, 1)</code>부터 <code>(4096, 4096)</code>까지 4,096개입니다. 길이가 서로 다르면 공유가 배제됩니다. 둘 다 같은 4,097~8,192라면 분리가 배제됩니다. 공개 시험의 <code>(5497, 5497)</code>이 여기에 듭니다.</li>
+</ul>
+<p>일반 배치는 기준 주소를 16바이트 단위로 올림합니다. 분리하면 첫째 용량 8,192를 더한 뒤 다시 올림합니다. 기준 주소를 모른다면 다음 두 배치에서 <strong>두 길이와 둘째 주소가 모두 같아질 수 있습니다.</strong></p>
+<div class="table-wrap"><table>
+<caption>두 길이를 4,096으로 놓은 예. 두 행 모두 계산한 예이며 위 실행 기록과 구분합니다.</caption>
+<thead><tr><th>가정</th><th>기준 주소</th><th>첫 목적지 <code>+0x190</code></th><th>둘째 목적지 <code>+0x194</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">공유</th><td><code>0x11000003</code></td><td><code>0x11000010</code></td><td><code>0x11000010</code></td></tr>
+<tr><th scope="row">분리</th><td><code>0x10FFE003</code></td><td><code>0x10FFE010</code></td><td><code>0x11000010</code></td></tr>
+</tbody></table></div>
+<p>첫 목적지까지 함께 보면 이 두 가정을 구별할 수 있습니다. 단, <a href="storage-dma-analysis.html#alternate">다른 배치 시험</a>에는 <code>+0x6B</code>가 1인데도 두 목적지가 같은 예가 있습니다. 예약 영역을 쓰는 조건이었고 <code>+0x3E</code>와 <code>+0x40</code>도 함께 달랐습니다. 한 플래그의 효과를 따로 측정한 결과가 아닙니다. 이 시험은 해당 배치에서 어느 완료값이 요청까지 닿는지도 보여 주지 않습니다.</p>
+
+<h3>같은 주소를 관측해도 프레임을 연결할 수 없는 경우</h3>
+<p><a href="capture-prepare.html#return">촬영 준비의 세 반환 사례</a>와 저장 시험은 합성 촬영 객체의 시작 주소 <code>0x10040000</code>과 여섯 레코드 위치까지 같습니다. 각 시험은 객체를 따로 초기화했습니다. 준비 단계에서 보존한 네 포인터 중 JPEG 시험의 색 처리 출력 세 칸과 겹치는 위치는 <code>+0x160</code> 하나이고, 두 시험 모두 그 값을 직접 넣었습니다.</p>
+<p><a href="superresolution-lifecycle.html#buffers">버퍼 이력</a>과 <a href="output-menu-analysis.html#buffers">JPEG 시험</a>은 스케일러와 JPEG가 공유하는 서술자 위치 <code>+0x21B0</code>·<code>+0x21CC</code>가 같습니다. 두 시험의 일반 스케일러 입력 평면 주소 세 개는 서로 다릅니다. 더구나 부착 버퍼 풀에서 다시 받은 네 주소와 별도 JPEG 시험의 숫자를 대조하면, 비교하는 단계에 따라 일치 개수마저 달라집니다.</p>
+<div class="table-wrap"><table>
+<caption>서로 다른 시험의 주소값 비교. 부착 버퍼 풀과 슬롯 4의 풀도 별개입니다.</caption>
+<thead><tr><th>JPEG 시험에서 비교한 값</th><th>부착 풀의 주소와 같은 값</th></tr></thead>
+<tbody>
+<tr><th scope="row">두 목적지를 정렬해 만든 단계</th><td>없음</td></tr>
+<tr><th scope="row">목적지를 따로 넣은 뒤 읽은 코덱 레지스터</th><td><code>0x86001000</code>과 <code>0x86002000</code></td></tr>
+<tr><th scope="row">같은 두 스트림의 저장 요청</th><td><code>0x86002000</code>만 일치</td></tr>
+</tbody></table></div>
+<p>첫 스트림에서 따로 넣은 <code>0x8600100F</code>는 레지스터에서 15만큼 내려갔고 저장 요청에는 공급한 주소가 그대로 남았습니다. 부착 풀에서 JPEG로 이 주소를 넘긴 실행 이력은 없습니다.</p>
+<p><span class="badge open">미확인</span> 프레임을 추적하려면 한 실행에서 촬영 작업과 버퍼의 할당·반환 순서를 묶어 기록해야 합니다. 그 안에서 두 목적지와 출력별 완료 콜백, <code>+0x2EC</code>·<code>+0x2F0</code>에 쓴 순서, 선택된 저장 레코드를 함께 대조해야 합니다. 실제 프레임의 연속성, JPEG 내용과 픽셀의 동등성은 아직 확인하지 못했습니다.</p>
+</section>
+
 <section id="limits">
 <h2>한계와 남은 과제</h2>
 <h3 id="scope">연결한 범위와 남은 경계</h3>
@@ -429,7 +477,10 @@
 
 <section id="reproduce">
 <h2>재현 방법</h2>
-<p>검증기는 복호화한 펌웨어 이미지의 SHA-256이 아래 값과 같을 때만 실행합니다. 원본 명령과 호출 대상을 파일에서 확인한 뒤 두 실험을 실행하고 결과를 저장된 JSON과 비교합니다. 이미지를 얻는 방법은 <a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>에 있습니다.</p>
+<p><a href="#buffer-origin">버퍼 주소와 완료값의 출처 대조</a>는 원본 없이 저장소의 공개 기록과 Python 3.12 표준 라이브러리로 재현할 수 있습니다.</p>
+<pre><code>python tools/check_buffer_origin.py --compare analysis/buffer-origin.json
+python -m unittest discover -s tests -p test_buffer_origin.py -v</code></pre>
+<p>앞 절의 원본 실행 검증기는 복호화한 펌웨어 이미지의 SHA-256이 아래 값과 같을 때만 실행합니다. 원본 명령과 호출 대상을 파일에서 확인한 뒤 두 실험을 실행하고 결과를 저장된 JSON과 비교합니다. 이미지를 얻는 방법은 <a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>에 있습니다.</p>
 <dl class="kv">
 <dt>복호화 이미지 SHA-256</dt><dd><code class="wrap">1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc</code></dd>
 <dt>코드 적재 기준 주소</dt><dd><code>0x02000000</code></dd>
@@ -441,6 +492,8 @@
 <section id="refs">
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
+<li><a href="buffer-origin.json">버퍼 주소와 길이 대조 결과</a> · <a href="../tools/check_buffer_origin.py">재현 코드</a> · <a href="../tests/test_buffer_origin.py">반례와 경계 검사</a></li>
+<li>별도 시험 기록을 <a href="capture-prepare.json">촬영 준비</a>, <a href="buffer-history.json">버퍼 이력</a>, <a href="jpeg-buffers.json">JPEG 주소</a>, <a href="alternate-buffers.json">배치와 재시도</a>에서 읽었습니다.</li>
 <li><a href="store-image-records.json">store-image-records.json</a> — 레코드 전달 7개 조건, 이벤트 필드와 선택 결과, 완료 조건·길이 경계·취소, 연결 사례 2개</li>
 <li><a href="../verify_store_image_records.py">verify_store_image_records.py</a> — 해시·원본 명령 확인과 실행 코드</li>
 <li><a href="capture-prepare.html">촬영 준비의 연속 호출</a> — 같은 내장 레코드의 생성과 초기화</li>
