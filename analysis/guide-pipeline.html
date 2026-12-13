@@ -324,6 +324,7 @@
 <tr><td>일반 출력용 버퍼 슬롯 4와 마스크용 슬롯 17이 따로 할당되고, 일반 출력 버퍼는 JPEG 단계 뒤에 반환됨</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html">⑥ 버퍼 수명</a></td></tr>
 <tr><td>보조 스케일러를 켜는 코드. 공통 설정 경로의 64개 사례에서는 모두 꺼져 있었음</td><td><span class="badge open">미확인</span></td><td><a href="masked-cpp-analysis.html">⑤</a>, <a href="superresolution-lifecycle.html">⑥</a></td></tr>
 <tr><td>활성값을 1로 넣고 같은 기준 주소에 배치한 합성 사례에서 보조 스케일러 출력과 JPEG 보조 입력의 평면 주소가 일치함</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="masked-cpp-analysis.html#jpeg">⑤ 조건부 주소 공유</a></td></tr>
+<tr><td>배치 시험에서 보조 스케일러를 두 번 호출해도 JPEG가 첫째 보조 입력만 받은 사례가 있음. 일반 완료값은 검증기에서 직접 넣음</td><td><span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html#scaler-coverage">⑥ 보조 호출과 알림의 대조</a></td></tr>
 <tr><td>실제 작업에서 보조 스케일러가 켜지고 같은 평면 주소가 JPEG 보조 입력에 쓰이는지</td><td><span class="badge open">미확인</span></td><td><a href="backend-b-cpp-analysis.html#masked">④ 마스크 분기</a>, <a href="masked-cpp-analysis.html#jpeg">⑤ 조건부 주소 공유</a></td></tr>
 <tr><td>0 나눗셈 처리기의 본문과 반환값, 실제 촬영에서 그 분모가 0이 되는지</td><td><span class="badge open">미확인</span></td><td><a href="tone-scale.html">⑨</a>, <a href="tone-upstream.html#zero">⑩</a></td></tr>
 <tr><td>R5, selector 5·6, recipe+0x9C 같은 톤 값의 물리적 의미(단위, Q 형식, 감마)와 메뉴 이름</td><td><span class="badge open">미확인</span></td><td>⑦~⑫ 문서</td></tr>

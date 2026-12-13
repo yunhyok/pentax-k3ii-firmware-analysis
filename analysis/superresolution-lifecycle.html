@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#menu-coverage">화면 선택과 촬영 준비 기록은 어디까지 이어지는가</a></li><li><a href="#module20">작업 11의 반환과 모듈 20의 완료를 이을 수 있는가</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: Pixel Shift Resolution이란</a></li><li><a href="#menu">Pixel Shift Resolution 메뉴 값이 SuperResolution 작업을 고릅니다</a></li><li><a href="#menu-coverage">화면 선택과 촬영 준비 기록은 어디까지 이어지는가</a></li><li><a href="#module20">작업 11의 반환과 모듈 20의 완료를 이을 수 있는가</a></li><li><a href="#recipe">SuperResolution 작업의 레시피는 마스크용 버퍼를 할당하지 않습니다</a></li><li><a href="#buffers">일반 버퍼와 마스크 버퍼는 따로 할당되고 수명이 다릅니다</a></li><li><a href="#gate">스케일러 설정에서 큐 호출까지 보조 활성값은 0이었습니다</a></li><li><a href="#scaler-coverage">보조 스케일러 시험에서 직접 넣은 값과 관측한 값</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -625,6 +625,43 @@
 </details>
 </section>
 
+<section id="scaler-coverage">
+<h2>보조 스케일러 시험에서 직접 넣은 값과 관측한 값</h2>
+<p class="takeaway">배치 세 가지에서 보조 스케일러의 두 단계 호출을 확인한 뒤, 검증기가 일반 완료값을 직접 넣었습니다. JPEG 보조 입력 다섯 건은 모두 그 뒤의 기록입니다. 초기화 상태에서 곧바로 JPEG까지 진행한 대조군은 이 시험에 없습니다.</p>
+
+<h3>세 검증기가 멈춘 지점</h3>
+<p><a href="scaler-gate.json">전체 설정 시험</a>과 <a href="masked-scaler.json">배치 시험</a>이 기록한 모듈 2 설정 구간 <code>[0x659E78, 0x65A480)</code>의 SHA-256은 같습니다. 이 구간 중 어디에서 실행을 시작하고 보조 활성값을 언제 바꾸는지는 다릅니다.</p>
+<div class="table-wrap"><table>
+<caption>보조 처리를 판정하는 <code>0x5804A0</code>에서 시작한 시험</caption>
+<thead><tr><th scope="col">검증기</th><th scope="col">소비자에 준 조건</th><th scope="col">관측 범위</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../verify_scaler_gate.py">전체 설정</a></th><td>64건 각각에서 큐 호출을 대체한 뒤 같은 설정 블록의 포인터를 스택에 직접 넣음</td><td>소비자를 따로 실행해 <code>0x5808A8</code>에서 정지. 활성값 1을 넣은 대조는 없음</td></tr>
+<tr><th scope="row"><a href="../verify_cpp_handoff.py">CPP 전달</a></th><td><a href="cpp-handoff.json">기본 시험 네 건</a>의 반복이 끝난 뒤 한 번만 초기화 상태와 1을 넣은 상태를 차례로 시험</td><td>1을 넣은 실행은 첫 호출 <code>0x5804D4</code> 직후인 <code>0x5804D8</code>에서 정지. 둘째 호출 지점은 범위 밖</td></tr>
+<tr><th scope="row"><a href="../verify_masked_scaler.py">배치 이력</a></th><td>세 이력마다 초기화 상태에서 호출이 없음을 확인한 뒤 같은 설정 블록에 1을 넣고 재실행</td><td>두 실행 모두 <code>0x5808A8</code>에서 정지. 1을 넣은 실행에서는 첫 호출과 둘째 호출 <code>0x580878</code>을 모두 확인</td></tr>
+</tbody></table></div>
+
+<h3>진행 알림과 일반 완료값의 출처</h3>
+<p>배치 시험은 각 이력에서 보조 처리 호출 목록을 두 실행 사이에 한 번 확인했습니다. 알림 목록은 두 실행이 끝난 뒤에만 확인했습니다. 진행 알림 <code>0x020C0001</code>이 한 건 있었고 이 값을 컨트롤러에 전달했습니다. 기존 정적 기록상 이 값을 참조하는 <code>0x580898</code>은 보조 처리를 건너뛸 때 지나지 않는 구간에 있습니다. 다만 알림 목록만으로는 두 실행 중 어느 쪽에서 콜백이 왔는지 구분할 수 없습니다.</p>
+<p>일반 완료값 <code>0x020C0002</code>를 참조하는 위치는 <code>0x580A44</code>로, 실행을 멈춘 지점보다 뒤에 있습니다. 검증기는 이 값을 직접 <code>r6</code>에 넣고 컨트롤러를 실행해 <code>0x6DBC20</code>에서 모듈 번호 2를 확인했습니다. 이어서 완료 함수 <code>0x65DC34</code>에 2를 직접 넘겼습니다. 따라서 진행 알림에 이어 일반 완료 알림이 발생하는 과정은 미확인입니다.</p>
+
+<h3>보조 처리 두 단계와 JPEG 입력을 짝지으면</h3>
+<p>각 이력에서 1을 넣었을 때 호출된 두 단계의 목적지는 <code>+0x238C</code>, <code>+0x23A8</code>입니다. 이를 JPEG 보조 입력 <code>+0x21E8</code>, <code>+0x2204</code>와 순서대로 대조했습니다. 표의 한 건은 한 디스크립터에서 읽은 평면 주소 세 개입니다.</p>
+<div class="table-wrap"><table>
+<caption>보조 처리 목적지와 JPEG 보조 입력의 평면 주소 차이</caption>
+<thead><tr><th scope="col">배치 이력</th><th scope="col">첫째 입력</th><th scope="col">둘째 입력</th></tr></thead>
+<tbody>
+<tr><th scope="row">마스크 배치만 만듦</th><td>JPEG 주소 모두 0</td><td>JPEG 주소 모두 0</td></tr>
+<tr><th scope="row">일반과 마스크의 시작 주소가 같음</th><td>세 주소 일치</td><td>세 주소 일치</td></tr>
+<tr><th scope="row">일반 배치 시작 주소가 더 큼</th><td>JPEG 주소가 각각 <code>0x10000</code>만큼 큼</td><td>호출 기록 없음</td></tr>
+</tbody></table></div>
+<p>마지막 이력에서도 둘째 스케일러 호출이 있었습니다. 따라서 두 번의 호출만으로 JPEG가 두 입력을 모두 받았다고 판단할 수 없습니다. 검증기는 스케일러 설정 때 <code>job+0x42</code>와 <code>sb</code>에, 완료 처리 뒤에는 <code>job+0x65</code>에 같은 변수를 넣었습니다. 이 값은 마지막 이력에서만 1입니다. <a href="masked-cpp-analysis.html#jpeg">둘째 입력의 조건을 보여 주는 코드</a>와 별개로, 세 건의 호출 수만으로는 각 입력값의 영향을 분리할 수 없습니다. 두 모듈의 연산을 대체했으므로 픽셀 내용도 미확인입니다.</p>
+
+<h3>전체 설정 시험에서 빠진 입력</h3>
+<p>앞 절의 64건에서는 <code>job+0x3E</code>와 <code>+0x45</code>에 같은 비트를 넣었고, <code>+0x3F</code>와 <code>+0x46</code>에도 같은 비트를 넣었습니다. 네 바이트를 독립적인 0 또는 1로 가정하고 기존의 나머지 네 조건을 유지하면 256가지입니다. 첫 쌍만 다른 64가지, 둘째 쌍만 다른 64가지, 두 쌍이 모두 다른 64가지는 시험하지 않았습니다. 이 192가지가 실제 촬영에서 가능한지는 알 수 없습니다.</p>
+<p>다음 대조에서는 같은 배치에서 초기화 상태와 활성값 1을 넣은 상태를 따로 시작하고, 각각의 알림과 JPEG 호출을 따로 기록해야 합니다. 그 뒤 <code>+0x42</code>와 <code>sb</code>를 고정한 채 <code>+0x65</code>만 바꾸면 둘째 JPEG 호출을 분리해 볼 수 있습니다.</p>
+<p class="small"><a href="../tools/check_scaler_coverage.py">공개 기록 대조 코드</a> · <a href="scaler-coverage.json">입력 여섯 파일의 해시와 결과</a> · <a href="../tests/test_scaler_coverage.py">단위시험</a>. 이 절은 기존 검증기 구문, 공개 기록, 합성 입력의 조합을 대조했습니다. 원본 펌웨어에 대한 새 정적 분석이나 원본 코드의 PC 실행, 실기 시험은 하지 않았습니다.</p>
+</section>
+
 <section id="limits">
 <h2>한계와 남은 과제</h2>
 <ul>
@@ -643,6 +680,7 @@ python tools/check_pixel_shift.py --compare analysis/pixel-shift.json
 python tools/check_module20.py --compare analysis/module20.json
 python verify_buffer_history.py decoded.bin --compare analysis/buffer-history.json
 python verify_scaler_gate.py decoded.bin --compare analysis/scaler-gate.json
+python tools/check_scaler_coverage.py --compare analysis/scaler-coverage.json
 python -m unittest discover -s tests -v
 python verify_publication.py</code></pre>
 <dl class="kv">

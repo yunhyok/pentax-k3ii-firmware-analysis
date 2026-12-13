@@ -235,7 +235,7 @@
 <tr><th scope="row">일반 → 마스크, 시작 주소·치수·패딩이 같음</th><td>모두 일치</td><td>보조 스케일러 출력과 같은 주소</td></tr>
 <tr><th scope="row">일반 → 마스크, 앞선 시작 주소가 다름</th><td>모두 불일치</td><td>앞선 일반 주소가 유지됨. <code>job+0x65</code>를 1로 두어 둘째 호출은 생략됨</td></tr>
 </tbody></table></div>
-<p>완료 메시지도 두 주소 묶음을 잇지 않습니다. 보조 처리의 진행 메시지 <code>0x020C0001</code>은 컨트롤러의 <code>0x6DBEE0</code>으로 갑니다. 일반 완료 메시지 <code>0x020C0002</code>는 모듈 2 완료 처리로 들어가 <code>job+0x21E8</code>과 <code>job+0x2204</code>의 치수를 바꾸지만 평면 포인터는 복사하지 않습니다.</p>
+<p>검증기는 초기화 상태와 활성값 1을 넣은 상태를 연달아 실행한 뒤, 두 실행을 합쳐 진행 알림 <code>0x020C0001</code> 한 건을 확인했습니다. 이 값을 컨트롤러에 넘기면 <code>0x6DBEE0</code>으로 갑니다. 일반 완료값 <code>0x020C0002</code>는 <a href="superresolution-lifecycle.html#scaler-coverage">검증기가 직접 넣었습니다</a>. 모듈 번호 2를 확인한 뒤 따로 실행한 완료 처리는 <code>job+0x21E8</code>과 <code>job+0x2204</code>의 치수를 바꾸지만 평면 포인터는 복사하지 않습니다.</p>
 <div class="callout"><strong class="label">실제 작업에서는</strong>
 <p>두 번째 이력은 주소가 같아질 수 있는 조건을 보여 주는 합성 사례입니다. 버퍼 슬롯의 할당 코드를 따라간 결과, 일반 평면(슬롯 4)과 마스크 평면(슬롯 17)은 할당하는 곳부터 다릅니다. 그래서 이 이력을 실제 RAW 작업이 반드시 거치는 순서로 보지 않습니다. 자세한 내용은 <a href="superresolution-lifecycle.html#buffers">버퍼 수명 문서</a>에 있습니다.</p></div>
 

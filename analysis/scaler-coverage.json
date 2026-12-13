@@ -1,0 +1,109 @@
+{
+  "decoded_sha256_as_reported": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/scaler-gate.json": "b7d95cf2d13328287d60f6f0261732124c1cf6bb4f3b04e32920929d956c0449",
+    "analysis/masked-scaler.json": "6b4dfd31c79341ff940e61e14359cee4286600c86aa484918cb393db57cc2684",
+    "analysis/cpp-handoff.json": "629cf6c74a56f8cdc17fdc6f91022bc9f0eadefee646cad4be2c797825ced5e5",
+    "verify_scaler_gate.py": "98b737d6171337d751f5f9b5245aaf679704588d3c4531c7b55a8014eda05c4b",
+    "verify_masked_scaler.py": "2069e2edd4eebc6c95f6e854b2df167c40e81b0380c9afe49e589478f87e2790",
+    "verify_cpp_handoff.py": "4e51be66bba8b8273a56d458cfaaafa86551a730b1acfe384536cec9045d582b"
+  },
+  "intervals": {
+    "setup_sha256_as_reported": "d4f9082243ec3a19ae51dea7ee393483d36ab635dfc316fe43c2a28d7ec5f0f9",
+    "source_start": "0x5804a0",
+    "injected_stop_exclusive": {
+      "cpp_handoff": "0x5804d8",
+      "masked_scaler": "0x5808a8"
+    },
+    "notification_references": [
+      {
+        "event": "0x020c0001",
+        "reference": "0x580898",
+        "in_masked_worker_interval": true
+      },
+      {
+        "event": "0x020c0002",
+        "reference": "0x580a44",
+        "in_masked_worker_interval": false
+      }
+    ]
+  },
+  "controller_inputs": {
+    "axes": [
+      "+3e",
+      "+3f",
+      "+45",
+      "+46",
+      "+40",
+      "+42",
+      "+5e",
+      "packet_variant"
+    ],
+    "recorded": 64,
+    "independent_binary_model": 256,
+    "absent": 192,
+    "absent_by_mismatch": {
+      "3e_45_only": 64,
+      "3f_46_only": 64,
+      "both": 64
+    }
+  },
+  "injected_trials": {
+    "cpp_loop_rows": 4,
+    "cpp_injected_after_loop": 1,
+    "masked_stage_calls_after_injection": 6,
+    "layouts": [
+      {
+        "layout": "fresh_mode1",
+        "seed_42_sb_then_65": 0,
+        "stage_destination_jpeg_descriptor_relation": [
+          [
+            "0x238c",
+            "0x21e8",
+            "all_zero"
+          ],
+          [
+            "0x23a8",
+            "0x2204",
+            "all_zero"
+          ]
+        ]
+      },
+      {
+        "layout": "mode0_then_mode1_same_base",
+        "seed_42_sb_then_65": 0,
+        "stage_destination_jpeg_descriptor_relation": [
+          [
+            "0x238c",
+            "0x21e8",
+            "equal"
+          ],
+          [
+            "0x23a8",
+            "0x2204",
+            "equal"
+          ]
+        ]
+      },
+      {
+        "layout": "mode0_then_mode1_shifted_base",
+        "seed_42_sb_then_65": 1,
+        "stage_destination_jpeg_descriptor_relation": [
+          [
+            "0x238c",
+            "0x21e8",
+            "plus_0x10000"
+          ]
+        ]
+      }
+    ],
+    "jpeg_input_triplets_after_injection_and_seeded_completion": {
+      "all_zero": 2,
+      "equal": 2,
+      "plus_0x10000": 1
+    },
+    "jpeg_only_after_initialized_control": 0,
+    "notifications": "One progress assertion per layout spans both consumer runs. Completion is supplied directly to the dispatcher."
+  },
+  "scope": "Published records, selected probe syntax and a binary input model. No new firmware execution, timestamped callback trace or camera observation."
+}
