@@ -1,0 +1,162 @@
+{
+  "scope": "Public K-3 II 1.12 records and conditional models only. No original run or physical I/O.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_sha256": {
+    "exif-output.json": "acec7a107e0558d1d50b202c19ed4c5935d636d6fbaed7ca3d919ccfa0740764",
+    "filesystem-backend.json": "5a7e09cce60025b25d0f133c512fff074e7eccf4831c2fa589a08bf41eccb234",
+    "backend-b.json": "9b8e58ee664a4d6c80e0b07e1f1bc2e81aa80d1ffab3f937ff6af038d40ebd38",
+    "sd-controller.json": "4d056805ef6389d1bc0bdd398ae1fde0547c5d7d8b4946854e00792872ddeaf1",
+    "verify_exif_output.py": "fb4b0b5f798c47d559a0dbdab80101678bd15b07cf2c4da540948cbffdfc05ac",
+    "verify_filesystem_backend.py": "a625f598f18ba31f62b176b73fb368ceb7f948612e02b87ac570813cd02fa0cc",
+    "verify_backend_b.py": "a8522246cedc2b17d84e4b953be5e27c1d908c51f3e1059161914f3a2b35c308",
+    "verify_sd_controller.py": "34475be5615b58a65960a2cfd8be9b4fffff30f646687b2b93b1c383fe6fddd7"
+  },
+  "separate_exif_and_filesystem": {
+    "exif_cases": 10,
+    "wrapper_cases": 6,
+    "exif_file_intervals_half_open": [
+      [
+        0,
+        32
+      ],
+      [
+        32,
+        79
+      ]
+    ],
+    "exif_handle_address_length": [
+      "0x2468",
+      "0x10006000",
+      47
+    ],
+    "separate_wrapper_handle_address_length": [
+      "0x5",
+      "0x10004000",
+      47
+    ],
+    "backend_a_direct_then_separate_flush_sources": [
+      "0x10004000",
+      "0x10003000"
+    ]
+  },
+  "backend_b": {
+    "cases": 7,
+    "distinct_cached_buffer_hashes": 5,
+    "distinct_cache_table_hashes": 1,
+    "same_single_write_registers": [
+      "wrapper at 7",
+      "preserve at 0",
+      "zero tail at 0"
+    ],
+    "mixed_lbas": [
+      "0x120",
+      "0x121",
+      "0x122"
+    ],
+    "mixed_sources": [
+      "0x10020000",
+      "0x100101f9",
+      "0x10020000"
+    ],
+    "mixed_card_bytes": 1536,
+    "mixed_request_bytes": 1030,
+    "mixed_preserved_bytes": 506
+  },
+  "conditional_b_model": {
+    "assumptions": "B preserve path, same offset, source, cache and existing 4096-byte extent. No retry, rounding, allocation or merging across calls.",
+    "positive_counts_examined": 4089,
+    "matching_write_shapes": 511,
+    "matching_lengths_inclusive": [
+      1018,
+      1528
+    ],
+    "first_partial_plus_full_bytes": 1017,
+    "distinct_buffer_sequences": 509,
+    "identical_byte_groups": [
+      [
+        1199,
+        1200
+      ],
+      [
+        1455,
+        1456
+      ]
+    ],
+    "matching_public_buffer_digests": [
+      1030
+    ],
+    "uniform_fills_by_indistinguishable_adjacent_pairs": {
+      "1": 2,
+      "2": 254
+    },
+    "two_fill_model": {
+      "old_bytes": [
+        "0xcc",
+        "0x00"
+      ],
+      "recovered_counts": 511
+    }
+  },
+  "block_splits": {
+    "separate_records": {
+      "filesystem_data_and_sd_table_address": "0x10004000",
+      "sd_data_address": "0x10010000",
+      "sd_rechunk_blocks": [
+        32768,
+        32767
+      ],
+      "sd_active_rows_verified": 512,
+      "same_registers_tables_and_wait_masks": [
+        "write-single",
+        "write-adma-error"
+      ],
+      "returns": [
+        1,
+        0
+      ]
+    },
+    "conditional_model": {
+      "assumptions": "Preserve each A callback boundary, contiguous sectors, success, no retry or wrap, 32768-block command cap. No joint execution.",
+      "nested": {
+        "blocks": [
+          32768,
+          32767,
+          1
+        ],
+        "lbas": [
+          "0x100",
+          "0x8100",
+          "0x100ff"
+        ],
+        "sources": [
+          "0x10004000",
+          "0x11004000",
+          "0x12003e00"
+        ],
+        "active_rows": [
+          256,
+          256,
+          1
+        ]
+      },
+      "without_callback_limit": {
+        "blocks": [
+          32768,
+          32768
+        ],
+        "lbas": [
+          "0x100",
+          "0x8100"
+        ],
+        "sources": [
+          "0x10004000",
+          "0x11004000"
+        ],
+        "active_rows": [
+          256,
+          256
+        ]
+      }
+    }
+  }
+}

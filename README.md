@@ -59,6 +59,8 @@
 
 [둘째 저장 요청은 어느 JPEG 완료값을 담고 있을까](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/store-image-records.html#buffer-origin)를 공개 기록으로 대조했습니다. 둘째 요청의 길이 5,497은 둘째 용량 4,096보다 크지만, 이 시험에서 길이 검사를 거친 출력은 첫째 하나였습니다. 일반 배치와 첫 시도 통과를 가정하면 두 길이가 똑같이 1~4,096일 때는 둘째 주소까지 알아도 첫 목적지를 모르면 두 출처가 모두 가능합니다.
 
+[SD 명령에서 원래 쓰기 길이를 알 수 있을까](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/storage-dma-analysis.html#storage-spans)를 공개 기록과 모델로 검증했습니다. 백엔드 B의 1,030바이트 쓰기와 같은 세 명령과 설명자 표를 만드는 길이는 모델에서 511개입니다. 합성 입력이 기존 섹터 값과 겹치는 두 쌍은 저장할 내용까지 같습니다. 기존 섹터를 서로 다른 두 값으로 채워 비교하면 이 조건에서 511개 모두 구별됩니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
@@ -123,6 +125,7 @@ python verify_filesystem_backend.py .private/decoded/decoded.bin --compare analy
 python verify_sd_controller.py .private/decoded/decoded.bin --emulate --compare analysis/sd-controller.json
 python verify_alternate_buffers.py .private/decoded/decoded.bin --compare analysis/alternate-buffers.json
 python verify_backend_b.py .private/decoded/decoded.bin --compare analysis/backend-b.json
+python tools/check_storage_spans.py --compare analysis/storage-spans.json
 python verify_cpp_handoff.py .private/decoded/decoded.bin --compare analysis/cpp-handoff.json
 python verify_masked_scaler.py .private/decoded/decoded.bin --compare analysis/masked-scaler.json
 python verify_mode_reachability.py .private/decoded/decoded.bin --compare analysis/mode-reachability.json
