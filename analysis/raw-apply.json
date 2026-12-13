@@ -1,0 +1,188 @@
+{
+  "scope": "Public assertions and records. No new firmware analysis, replay or device test.",
+  "recorded_image_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "verify_ui_resources.py": "52591d875c36cd95d483a024ec07d674917319ed9f7814cdde8df8d8e7abd5fd",
+    "analysis/ui-resources.json": "2081e7c5eee3504b2f107616404fdfd463d39928adc67597ee424eb6afcbfcc9"
+  },
+  "trials": {
+    "row_ids": "1-based original_a32.event_cases",
+    "commits": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "no_setter_entry": [
+      10,
+      11,
+      12
+    ],
+    "pairs_differing_only_in_apply_item": [
+      [
+        3,
+        12
+      ]
+    ],
+    "same_inputs_before_apply": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12
+      ],
+      [
+        8
+      ],
+      [
+        9,
+        10
+      ]
+    ],
+    "noncommitting_controls_by_commit": {
+      "1": [
+        11,
+        12
+      ],
+      "2": [
+        11,
+        12
+      ],
+      "3": [
+        11,
+        12
+      ],
+      "4": [
+        11,
+        12
+      ],
+      "5": [
+        11,
+        12
+      ],
+      "6": [
+        11,
+        12
+      ],
+      "7": [
+        11,
+        12
+      ],
+      "8": [],
+      "9": [
+        10
+      ]
+    },
+    "without_matching_control": [
+      8
+    ],
+    "assumption": "A quiet control excludes earlier setter entries only for equal relevant pre-apply state and deterministic execution. The VM was reused.",
+    "reverse_query_item": "0x0150000a",
+    "reverse_widget_by_value": {
+      "0": "0x01500043",
+      "1": "0x01500044",
+      "2": "0x00000000"
+    },
+    "low_bit_prediction_for_2": "0x01500043",
+    "reverse_disagreements": {
+      "initial": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "departed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selected": [
+        10,
+        11,
+        12
+      ],
+      "pending": [
+        12
+      ],
+      "cached": [],
+      "live": [],
+      "mirror": []
+    }
+  },
+  "models": {
+    "checked_entry_order": [
+      "live",
+      "mirror"
+    ],
+    "slots": [
+      "choose",
+      "depart",
+      "apply"
+    ],
+    "pairs_from_cumulative_log_alone": 6,
+    "if_each_call_writes_its_byte_synchronously_once_and_exclusively": {
+      "0": [
+        [
+          "apply",
+          "apply"
+        ]
+      ],
+      "1": [
+        [
+          "depart",
+          "apply"
+        ]
+      ],
+      "2": [
+        [
+          "depart",
+          "depart"
+        ]
+      ]
+    },
+    "key": "Cumulative entry count immediately after departure (not recorded).",
+    "binary_controls": {
+      "order": [
+        "cached",
+        "live",
+        "mirror"
+      ],
+      "max_distinct_sources_in_one_test": 2,
+      "separating_unordered_pairs": 12,
+      "example": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "limit": "Hypothetical independent inputs and one fixed source; not a replay."
+    }
+  }
+}

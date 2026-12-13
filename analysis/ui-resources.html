@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: RAW File Format 메뉴와 두 파일 형식</a></li><li><a href="#mapping">분석 대상은 제조사 대응표에 공통으로 있는 항목입니다</a></li><li><a href="#events">고르기와 적용은 서로 다른 단계입니다</a></li><li><a href="#text">메뉴 글자는 리소스에서 글리프 배열로 준비됩니다</a></li><li><a href="#glyph-identity">글리프 길이와 해시로 원래 주소를 알 수 있을까?</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: RAW File Format 메뉴와 두 파일 형식</a></li><li><a href="#mapping">분석 대상은 제조사 대응표에 공통으로 있는 항목입니다</a></li><li><a href="#events">고르기와 적용은 서로 다른 단계입니다</a></li><li><a href="#raw-apply">다른 항목에 적용한 뒤 RAW를 조회하면 무엇이 돌아올까?</a></li><li><a href="#text">메뉴 글자는 리소스에서 글리프 배열로 준비됩니다</a></li><li><a href="#glyph-identity">글리프 길이와 해시로 원래 주소를 알 수 있을까?</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -28,7 +28,7 @@
 <h2 data-toc="no">핵심 요약</h2>
 <ul>
 <li>RAW File Format 메뉴의 두 선택지는 <strong>설정값 하나</strong>로 저장됩니다. PEF는 0, DNG는 1입니다.</li>
-<li>항목을 고르면 화면 객체의 <strong>임시값만</strong> 바뀝니다. 적용 이벤트를 받아야 RAM의 설정(현재값과 미러)에 기록합니다. 취소 이벤트는 기록하지 않고 임시값을 원래 값으로 되돌립니다.</li>
+<li>항목을 고른 직후에는 <strong>임시값</strong>이 바뀌고 RAM 설정은 이전 값입니다. 항목 이벤트 처리 뒤 RAM의 현재값과 미러가 바뀐 사례는 9건입니다. <a href="#raw-apply">나머지 3건</a> 중 2건은 임시값도 돌아갔고 1건은 고른 값이 남았습니다.</li>
 <li>메뉴 글자 세 개(RAW File Format, PEF, DNG)가 리소스 표에서 글자 객체로 만들어지는 과정을 실행했습니다. 언어에 따라 16비트 글리프 배열로 준비되는 과정도 실행했습니다. 화면에 그리는 단계는 실행하지 않았습니다.</li>
 <li>이 메뉴는 K-3 III에도 같은 이름으로 있습니다. 그러나 이 문서의 번호와 객체 구조는 K-3 II의 것이고 다른 기종과 호환된다는 근거는 없습니다. 실제 버튼, LCD 표시, 플래시 저장도 확인하지 않았습니다.</li>
 </ul>
@@ -91,7 +91,7 @@
 
 <section id="events">
 <h2>고르기와 적용은 서로 다른 단계입니다</h2>
-<p class="takeaway">PEF나 DNG를 고르면 화면 객체의 임시값만 바뀝니다. 적용 이벤트가 와야 임시값이 RAM의 설정 <code>0x97</code>에 기록됩니다. 취소 이벤트는 임시값을 기존 값으로 되돌립니다.</p>
+<p class="takeaway">PEF나 DNG를 고른 직후에는 화면 객체의 임시값이 바뀌지만 RAM의 설정 <code>0x97</code>은 그대로입니다. 반대쪽 위젯 이탈과 항목 이벤트를 차례로 처리한 뒤에는 적용·취소·다른 항목에 따라 결과가 갈립니다.</p>
 
 <figure class="diagram">
 <figcaption>화면 객체의 두 바이트와 RAM 설정 사이에서 값이 움직이는 방향</figcaption>
@@ -154,13 +154,13 @@
 <tr><th scope="row">다른 항목 <code>0x0150000B</code>에 이벤트 6</th><td class="nowrap">PEF → DNG</td><td class="nowrap">안 함</td><td>PEF</td><td>DNG (그대로 남음)</td><td class="nowrap">1 → 0</td></tr>
 </tbody></table></div>
 <ul>
-<li><strong>적용 이벤트는 일곱 가지입니다.</strong> 0, 1, 6, <code>0x10</code>, <code>0x11</code>, <code>0x1D</code>, <code>0x20</code>에서 임시값을 설정에 기록했습니다. 이 번호를 버튼 이름으로 해석하지 않았습니다.</li>
+<li><strong>적용을 확인한 이벤트 번호는 일곱 가지입니다.</strong> 0, 1, 6, <code>0x10</code>, <code>0x11</code>, <code>0x1D</code>, <code>0x20</code>에서 임시값을 설정에 기록했습니다. 이 번호를 버튼 이름으로 해석하지 않았습니다.</li>
 <li><strong>취소로 처리되는 이벤트는 3과 <code>0xF</code>입니다.</strong> 설정은 그대로 두고 임시값을 기존 값으로 되돌렸습니다.</li>
-<li><strong>다른 항목 번호로 온 이벤트는 무시됩니다.</strong> 설정도 임시값도 바뀌지 않아, 고른 값이 임시값에 남았습니다.</li>
-<li><strong>고른 뒤 다른 위젯으로 옮겨 가도 임시값은 남습니다.</strong> 모든 사례에서 반대쪽 위젯을 떠나는 동작을 넣었고 임시값은 그대로였습니다.</li>
-<li><strong>기록은 고른 뱅크에만 합니다.</strong> 활성 인덱스 0~7의 뱅크는 0, 0, 2, 3, 4, 5, 6, 7입니다. 현재값과 미러의 해당 뱅크 바이트만 바뀌었고 표식값을 넣어 둔 다른 뱅크는 그대로였습니다.</li>
+<li><strong>다른 항목에 이벤트 6을 보낸 한 건에서는 RAW 설정이 유지됐습니다.</strong> 설정도 임시값도 바뀌지 않아, 고른 값이 임시값에 남았습니다.</li>
+<li><strong>고른 쪽과 반대인 위젯을 이탈 입력으로 썼습니다.</strong> 12건 모두 이탈 직후에도 임시값이 그대로였습니다. 고른 위젯을 떠나는 입력은 시험하지 않았습니다.</li>
+<li><strong>적용을 확인한 뱅크는 0과 2입니다.</strong> 활성 인덱스 0~7의 뱅크는 0, 0, 2, 3, 4, 5, 6, 7입니다. 현재값과 미러의 해당 뱅크 바이트만 바뀌었고 표식값을 넣어 둔 다른 뱅크는 그대로였습니다.</li>
 </ul>
-<p>저장값을 위젯 번호로 바꿔 주는 조회 함수도 실행했습니다. 0이면 PEF 위젯, 1이면 DNG 위젯을 돌려주고 대조로 넣은 값 2에서는 “해당 위젯 없음”을 뜻하는 0을 돌려줬습니다.</p>
+<p>항목 처리 뒤 RAW 위젯 번호를 조회했습니다. 0이면 PEF 위젯, 1이면 DNG 위젯을 돌려주고 대조로 넣은 값 2에서는 “해당 위젯 없음”을 뜻하는 0을 돌려줬습니다.</p>
 <div class="callout"><strong class="label">참고</strong>
 <p><a href="color-ui.html#state">색공간 메뉴</a>와 견주면 구조는 같고 세부가 다릅니다. 색공간 화면은 취소해도 임시값이 남고 다시 열 때 저장값으로 덮어씁니다. 이 화면은 기존 값을 따로 들고 있다가 취소 이벤트에서 곧바로 되돌립니다. <a href="superresolution-lifecycle.html#menu">Pixel Shift Resolution 메뉴</a>도 고르기와 적용이 나뉘어 있고 같은 설정 쓰기 함수를 씁니다.</p></div>
 
@@ -186,6 +186,34 @@
 </tbody></table></div>
 <p class="small">화면 생성 직후 <code>screen+0xF4</code>와 <code>screen+0xF9</code>는 0입니다. 고른 위젯 번호는 <code>screen+0xD4</code>에도 기록됩니다. 사례별 값은 <a href="ui-resources.json">ui-resources.json</a>의 <code>event_cases</code>에, 구간별 SHA-256은 <code>range_hashes</code>에 있습니다.</p>
 </details>
+</section>
+
+<section id="raw-apply">
+<h2>다른 항목에 적용한 뒤 RAW를 조회하면 무엇이 돌아올까?</h2>
+<p class="takeaway">PEF에서 DNG를 고른 뒤 다른 항목에 이벤트 6을 보내면 임시값은 DNG로 남지만, RAW 항목을 조회한 결과는 PEF입니다. 12건 중 이 한 건에서만 임시값과 조회 결과가 갈립니다.</p>
+<p><a href="ui-resources.json">공개 실행 기록</a>의 <code>event_cases</code>에 나온 순서대로 사례에 1번부터 12번까지 번호를 붙였습니다. <a href="../verify_ui_resources.py">기존 검증기</a>는 <code>0x6D5F00</code>에 화면·항목 번호·이벤트를 각각 R0·R1·R2로 넘깁니다. 이후 <code>0x6D5EC4</code>에서 조회하는 항목은 항상 RAW(<code>0x0150000A</code>)입니다. 아래 반환값은 검증기의 비교식에서 확인했습니다. JSON에 별도로 남긴 반환 로그는 없습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>인덱스 1, 뱅크 0에서 DNG를 고르고 PEF를 이탈 입력으로 준 세 사례</caption>
+<thead><tr><th>사례</th><th>적용 대상과 이벤트</th><th>캐시·현재값·미러</th><th>임시값</th><th>RAW 조회 결과</th></tr></thead>
+<tbody>
+<tr><th scope="row">3번</th><td>RAW, 6</td><td>모두 1</td><td>1</td><td>DNG <code>0x01500044</code></td></tr>
+<tr><th scope="row">11번</th><td>RAW, <code>0xF</code></td><td>모두 0</td><td>0</td><td>PEF <code>0x01500043</code></td></tr>
+<tr><th scope="row">12번</th><td><code>0x0150000B</code>, 6</td><td>모두 0</td><td>1</td><td>PEF <code>0x01500043</code></td></tr>
+</tbody></table></div>
+<p>시험 입력 중 항목 번호만 다른 쌍은 3번과 12번뿐입니다. DNG에서 PEF로 바꾼 방향에서는 RAW에 이벤트 6·<code>0x20</code>을 보내 적용하고 3을 보내 취소했습니다. 그 방향에서 다른 항목을 지정한 사례는 없습니다. 두 방향에서 공통인 6과 <code>0x20</code>도 방향에 따라 활성 인덱스가 다릅니다. 이탈 대상은 전부 초기값 쪽이라 고른 쪽을 떠나도 같은지 알 수 없습니다.</p>
+
+<h3>조회 직전의 어느 값과 일치할까?</h3>
+<p>각 값을 그대로 위젯 번호로 바꾼다고 가정했습니다. 초기값과 이탈 위젯은 적용 9건에서, 고른 위젯은 나머지 3건에서, 임시값은 12번에서 조회 결과와 다릅니다. 화면의 캐시(<code>+0xF4</code>), RAM 현재값, 미러는 12건 모두 일치해 어느 곳을 읽는지 구별할 수 없습니다.</p>
+<p>별도 대조는 인덱스 2에서 현재값과 미러에 2를 넣고 초기화한 뒤 캐시와 임시값이 모두 2인지 검사합니다. 이때 반환한 <strong>0은 위젯 없음</strong>입니다. 설정값 0에 대응하는 PEF 위젯과 다르므로 하위 한 비트만으로 조회하는 규칙은 맞지 않습니다. 이 대조도 세 후보에 서로 다른 값을 주지 않았습니다.</p>
+<p>세 후보 중 한 곳만 고정해서 읽는다는 가정에서, 0과 1을 독립적으로 줄 수 있다면 최소 두 번의 조회가 필요합니다. 예를 들어 (캐시, 현재값, 미러)에 차례로 (0, 0, 1)과 (0, 1, 0)을 주면 캐시는 PEF·PEF, 현재값은 PEF·DNG, 미러는 DNG·PEF를 예측합니다. 가능한 입력 8개에서 두 개를 고르는 28쌍 중 12쌍이 세 후보를 구분합니다. 이 값들을 넣어 실행한 결과는 없습니다.</p>
+
+<h3>설정 함수에 언제 들어갔을까?</h3>
+<p><code>0x6FE52C</code> 진입 때 R0~R3(기준 주소, 설정 번호, 값, 뱅크)을 모읍니다. 선택 직전에 목록을 비우고 선택 직후에는 두 RAM 영역을, 이탈 직후에는 임시값만 읽습니다. 항목 처리 뒤, 조회 전에야 누적 목록을 검사합니다. 적용 9건은 현재값·미러 순으로 두 번씩, 나머지 3건은 0번입니다. 이 목록은 메모리 쓰기 명령 자체를 기록하지 않습니다.</p>
+<p>두 호출이 각각 자기 바이트를 즉시 한 번씩 바꾸고 다른 쓰기가 없다고 가정하면, 선택 직후 RAM이 그대로여서 두 호출 모두 선택 이후입니다. 이탈 중 두 번, 이탈과 항목 처리 중 한 번씩, 항목 처리 중 두 번이라는 세 배치가 같은 비교 결과를 냅니다. 이탈 직후의 누적 횟수 2·1·0으로 구별할 수 있지만 기존 기록에는 그 수가 없습니다. 세 배치는 비교식의 한계를 보여 주는 예입니다.</p>
+<p>항목 입력 전의 관련 상태가 같고 실행이 결정론적이라면, 같은 입력으로 시작해 호출이 없었던 대조군 덕분에 적용 9건 중 8건의 호출을 항목 처리로 좁힐 수 있습니다. 1~7번의 대조군은 11·12번이고, 9번의 대조군은 10번입니다. 인덱스 0에서 DNG를 PEF로 바꾼 8번에는 짝이 없습니다. 가상 머신을 재사용해 관련 상태 전체가 같았는지도 미확인입니다.</p>
+<p><strong>검증 범위</strong> 이번 대조에서는 원본 파일을 확인할 수 없어 공개 기록과 검증 코드만 사용했습니다. 새로운 펌웨어 정적 분석, 원본 코드의 PC 재실행, 실기 확인은 하지 않았습니다. 다음 검증은 같은 초기 상태에서 이탈 대상만 바꿔 호출 횟수를 기록하고 8번에 같은 인덱스의 취소 대조를 추가하는 것입니다.</p>
+<pre><code>python tools/check_raw_apply.py --compare analysis/raw-apply.json</code></pre>
+<p><a href="../tools/check_raw_apply.py">대조 코드</a> · <a href="raw-apply.json">결과와 입력 해시</a> · <a href="../tests/test_raw_apply.py">단위 시험</a></p>
 </section>
 
 <section id="text">
