@@ -317,6 +317,7 @@
 <tr><td>위치 7에서 백엔드 B의 같은 세 쓰기 명령과 설명자 표에 맞는 요청 길이 511개 중 두 쌍은 합성 섹터 내용까지 같음</td><td><span class="badge model">모델</span></td><td><a href="storage-dma-analysis.html#storage-spans">③ 요청 길이와 캐시</a></td></tr>
 <tr><td>색 처리의 두 번째 패스 출력은 모듈 17의 입력이 되고, 기본 분기에서는 합성 목적지가 스케일러 입력과 같은 디스크립터임</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="backend-b-cpp-analysis.html">④ 두 번째 CPP 출력</a></td></tr>
 <tr><td>JPEG 두 출력의 목적지 공유 조건, 결과가 용량에 맞지 않을 때 품질을 낮추는 재시도</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="storage-dma-analysis.html#alternate">③ 대체 버퍼</a></td></tr>
+<tr><td>JPEG 용량 273과 301이 같은 예약 주소를 만드는 이유와 용량 선택을 구별할 시험</td><td><span class="badge model">모델</span></td><td><a href="storage-dma-analysis.html#jpeg-layout">③ 예약 영역의 주소</a></td></tr>
 <tr><td>RAW 현상의 Color Fringe Correction 메뉴값이 내부 설정 태그를 거쳐 색 처리의 두 번째 패스를 켬</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="masked-cpp-analysis.html">⑤ 마스크 CPP</a></td></tr>
 <tr><td>Pixel Shift Resolution의 활성 프로필 값 1에서 작업 종류 11, 값 0에서 종류 5를 고름</td><td><span class="badge ok">확인</span> <span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html">⑥ Pixel Shift</a></td></tr>
 <tr><td>적용 이벤트 8개 중 번호 6만 On과 Off 양방향으로 시험했고 두 방향의 뱅크가 다름</td><td><span class="badge model">모델</span></td><td><a href="superresolution-lifecycle.html#menu-coverage">⑥ 메뉴와 촬영 준비의 대조</a></td></tr>
@@ -368,6 +369,7 @@
 <li>① <a href="pipeline-flow.json">pipeline-flow.json</a> · <a href="selector-path.json">selector-path.json</a> · <a href="isp-paths.json">isp-paths.json</a> · <a href="isp-numeric.json">isp-numeric.json</a> — 작업 전달, 톤 선택값, 화이트 밸런스·색 행렬</li>
 <li>② <a href="jpeg-buffers.json">jpeg-buffers.json</a> · <a href="exif-output.json">exif-output.json</a> · <a href="menu-events.json">menu-events.json</a> — JPEG 버퍼 경로, Exif 출력, Custom Image 메뉴</li>
 <li>③ <a href="filesystem-backend.json">filesystem-backend.json</a> · <a href="sd-controller.json">sd-controller.json</a> · <a href="alternate-buffers.json">alternate-buffers.json</a> — 백엔드 A, SD 명령과 ADMA2, 대체 버퍼</li>
+<li>③ <a href="jpeg-layout.json">JPEG 배치 대조와 용량 경계</a> · <a href="../tools/check_jpeg_layout.py">재현 코드</a></li>
 <li>③·④ <a href="storage-spans.json">SD 명령과 원래 쓰기 길이 대조 결과</a> · <a href="../tools/check_storage_spans.py">재현 코드</a></li>
 <li>④ <a href="backend-b.json">backend-b.json</a> · <a href="cpp-handoff.json">cpp-handoff.json</a> — 백엔드 B, 두 번째 색 처리 출력과 모듈 17</li>
 <li>⑤ <a href="masked-scaler.json">masked-scaler.json</a> · <a href="mode-reachability.json">mode-reachability.json</a> — 보조 스케일러와 보조 JPEG 입력, 작업 종류와 메뉴</li>
