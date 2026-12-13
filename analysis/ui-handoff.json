@@ -1,0 +1,190 @@
+{
+  "scope": "Public PC replay records and harness structure only. No new firmware execution, RTOS delivery, display or hardware check.",
+  "decoded_sha256_from_records": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "public_sha256": {
+    "ui-dispatch.json": "3877daf2249ce24fa9efa3860d6393019a601bfed4bea3efbae4fa2a6356eb1a",
+    "color-ui.json": "058d42aa85c4a87c394432a7fd34bf102352e33f57638b25e0b228a108d12f97",
+    "verify_ui_dispatch.py": "36f87df1578f92716d131d5097f3d4f9dc6ee9b61571a19ff519b8c2cf33f290",
+    "verify_color_ui.py": "53d0a8b890487ceb6023d4d250ffd7f14da7381d704892b4fd6a30a60a6b1896"
+  },
+  "direct_occupied_grid_null_means_untested": [
+    {
+      "kind": 1,
+      "action": "0xb",
+      "changed": true
+    },
+    {
+      "kind": 1,
+      "action": "0x1d",
+      "changed": false
+    },
+    {
+      "kind": 1,
+      "action": "0x2e",
+      "changed": true
+    },
+    {
+      "kind": 2,
+      "action": "0xb",
+      "changed": false
+    },
+    {
+      "kind": 2,
+      "action": "0x1d",
+      "changed": null
+    },
+    {
+      "kind": 2,
+      "action": "0x2e",
+      "changed": false
+    }
+  ],
+  "parent_and_separate_transition_controls": {
+    "parent_record_after_empty_slot": {
+      "target": 180,
+      "source": 66,
+      "kind": 1,
+      "action": 29,
+      "arg_byte": 0,
+      "arg0": 0,
+      "arg1": 0
+    },
+    "shared_observed_calls": [
+      "0x3099a0",
+      "0x2f8a84",
+      "0x2f915c"
+    ],
+    "accepted": {
+      "start": "0x30aa38",
+      "r0": "0x800",
+      "after_wake": "0x8",
+      "lookup_order": [
+        "0x42",
+        "0xb4"
+      ],
+      "stop_before": "0x712828",
+      "requested_bytes": 232
+    },
+    "denied": {
+      "start": "0x3099a0",
+      "r1": "active",
+      "after_wake": "0x10",
+      "app_0x58_prepared": 1,
+      "cleared_offsets": [
+        "0x56",
+        "0x58"
+      ],
+      "stop_before": "0x309cac"
+    },
+    "alternate_trial": {
+      "after_no_wake_slice": [
+        "0x30aa38",
+        "0x30aa70"
+      ],
+      "target_writes": {
+        "active": "0xb4",
+        "alternate": "0x55"
+      },
+      "other_fields_rechecked": false,
+      "selected_offset": "0x98",
+      "stop_before": "0x3099a0"
+    }
+  },
+  "separate_copy_trials": {
+    "occupied_writer": {
+      "kind": 1,
+      "action": "0xb"
+    },
+    "manual_high_fields_different_from_writer": [
+      "target",
+      "kind",
+      "arg0"
+    ],
+    "outputs_by_mask": {
+      "0x800": {
+        "matches": "pending",
+        "output": "active"
+      },
+      "0x80000000": {
+        "matches": "high_pending",
+        "output": "secondary"
+      },
+      "0x80000800": {
+        "matches": "pending",
+        "output": "active"
+      }
+    },
+    "stop_before": "0x30a550"
+  },
+  "conditional_two_source_model": {
+    "assumption": "For each mask, the populated output copies each named field (or each payload byte) from the same position in one of the two pending records. Choices stay fixed when test values change. No padding, resets or other sources.",
+    "per_mask_observed_values": {
+      "equal_fields": [
+        "source",
+        "action",
+        "arg_byte",
+        "arg1"
+      ],
+      "equal_byte_offsets": [
+        "0x5",
+        "0x8",
+        "0x9",
+        "0xa",
+        "0xb",
+        "0xc",
+        "0x14",
+        "0x15",
+        "0x16",
+        "0x17"
+      ],
+      "compatible_field_choices": 16,
+      "compatible_byte_choices": 1024
+    },
+    "minimum_changes_to_second_input_for_full_separation": {
+      "fields": 4,
+      "bytes": 10
+    },
+    "unexecuted_high_input_edits": [
+      {
+        "changes_vs_recorded": {
+          "source": "0x55",
+          "action": "0x2e",
+          "arg_byte": "0xcc",
+          "arg1": "0xaabbccdd"
+        },
+        "changed_bytes": 7,
+        "equal_fields": [],
+        "equal_byte_offsets": [
+          "0x9",
+          "0xa",
+          "0xb"
+        ],
+        "compatible_field_choices": 1,
+        "compatible_byte_choices": 8
+      },
+      {
+        "changes_vs_recorded": {
+          "source": "0x55",
+          "action": "0xa1b2c32e",
+          "arg_byte": "0xcc",
+          "arg1": "0xaabbccdd"
+        },
+        "changed_bytes": 10,
+        "equal_fields": [],
+        "equal_byte_offsets": [],
+        "compatible_field_choices": 1,
+        "compatible_byte_choices": 1
+      }
+    ]
+  },
+  "comparison_to_separate_color_trial": {
+    "shared_range": "0x6d9e7c..0x6d9e90",
+    "recorded_sha256": "e8d3ec6d3d7955d18443a40055f0100becac802b564ae952a4aabd875e1f3cd3",
+    "allocation_return_site": "0x6d9e84",
+    "static_constructor_target": "0x4377a0",
+    "separate_registry_entry": "0x6d8f3c",
+    "slot_offset": "0x2d0",
+    "pending_byte_offset": "0xe7",
+    "single_run_through_allocator_and_constructor": false
+  }
+}

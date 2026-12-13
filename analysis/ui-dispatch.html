@@ -16,11 +16,11 @@
 <header class="page-head">
 <p class="eyebrow">메뉴와 UI · 알림에서 화면 할당 요청까지</p>
 <h1>색공간 메뉴 요청이 화면 전환으로 이어지는 조건</h1>
-<p class="lead">메뉴 항목이 새 화면을 요청하면 펌웨어는 몇 가지 조건을 확인한 뒤에야 화면을 만듭니다. 색공간 항목의 요청이 걸러지고, 대기하고, 화면을 만들라는 요청으로 바뀌기까지를 추적했습니다.</p>
+<p class="lead">색공간 항목의 요청이 필터를 거쳐 대기 레코드에 들어가고, 처리 중 레코드로 옮겨져 화면 메모리 할당 요청에 이르기까지를 추적했습니다. 기존 대기값을 교체한 동작은 어디까지 확인했는지도 대조했습니다.</p>
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 요청이 지나가는 길과 용어</a></li><li><a href="#filter">필터가 보는 값은 공유 상태를 복사해 둔 값입니다</a></li><li><a href="#pending">필터를 통과한 요청은 대기 레코드에 적힙니다</a></li><li><a href="#dispatch">작업 구간이 레코드를 옮기고 전환 함수가 화면 할당을 요청합니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 요청이 지나가는 길과 용어</a></li><li><a href="#filter">필터가 보는 값은 공유 상태를 복사해 둔 값입니다</a></li><li><a href="#pending">필터를 통과한 요청은 대기 레코드에 적힙니다</a></li><li><a href="#dispatch">작업 구간이 레코드를 옮기고 전환 함수가 화면 할당을 요청합니다</a></li><li><a href="#handoff">대기 요청을 교체한 뒤 어디까지 확인했나</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -30,7 +30,7 @@
 <li><a href="color-ui.html">색공간 메뉴 문서</a>에서 비워 두었던 “알림을 받는 쪽”을 원본 코드로 이었습니다. 상위 메뉴의 요청은 <strong>필터 → 대기 레코드 → 처리 중 레코드 → 전환 함수</strong>를 거쳐, 색공간 화면에 쓸 메모리 232바이트를 요청하는 지점까지 갔습니다.</li>
 <li>필터는 앱 객체에 <strong>복사해 둔 1바이트</strong>를 봅니다. 원본인 공유 상태가 바뀌어도, 앱이 다시 복사하기 전에는 예전 값으로 판단합니다.</li>
 <li>요청은 대기 레코드에 적혔다가, 작업 루프가 깨움 신호를 확인하면 처리 중 레코드로 옮겨집니다. 대기 레코드가 이미 차 있으면 색공간 요청은 기존 요청을 덮어쓰지 않습니다.</li>
-<li>전환 함수는 허용 판정을 통과해야 화면 등록부를 부릅니다. 판정에 쓰이는 바이트 하나는 다른 깨움 신호가 1이나 0으로 바꿉니다.</li>
+<li>전환 함수는 허용 판정을 통과해야 화면 등록부를 부릅니다. 허용과 거부를 시험할 때는 깨움 값과 전환을 시작한 위치가 달랐습니다.</li>
 <li>깨움 신호는 직접 넣었고 작업 구간 사이의 스케줄링은 실행하지 않았습니다. 실제 버튼, RTOS의 전달, 화면 생성 완료는 확인하지 않았습니다.</li>
 </ul>
 </section>
@@ -314,7 +314,7 @@
 <p>깨움 <code>0x2</code>는 보조 인터페이스의 함수에 들어가기 전에 요청됩니다. 깨움 <code>0x800</code>은 기록 함수가 돌아온 뒤에 요청되며 요청을 덮어쓰지 못한 경우에도 나왔습니다.</p>
 
 <h3>이미 요청이 있을 때 덮어쓰는 조건</h3>
-<p>기록 함수를 직접 불러, 대기 레코드가 차 있을 때 어떤 요청이 기존 요청을 바꾸는지 확인했습니다. 종류가 1이고 동작이 <code>0x0B</code> 또는 <code>0x2E</code>인 요청만 덮어썼습니다.</p>
+<p>기록 함수를 직접 불러, 대기 레코드가 차 있을 때 어떤 요청이 기존 요청을 바꾸는지 확인했습니다. 시험한 다섯 조합 중 종류가 1이고 동작이 <code>0x0B</code> 또는 <code>0x2E</code>인 요청만 덮어썼습니다. 종류 2와 동작 <code>0x1D</code>의 조합은 시험하지 않았습니다.</p>
 <div class="table-wrap"><table class="fit">
 <caption>대기 레코드가 차 있을 때의 다섯 사례</caption>
 <thead><tr><th class="n">종류</th><th>동작</th><th>기존 요청</th></tr></thead>
@@ -417,7 +417,7 @@
 <li><strong>화면 등록부 조회</strong> 등록부 조회 함수가 두 번 불렸습니다. 첫 번째는 현재 화면 <code>0x42</code>, 두 번째는 대상 화면 <code>0xB4</code>입니다. 대상 화면은 아직 등록부에 없었습니다.</li>
 <li><strong>할당 요청에서 정지</strong> 등록부는 할당 함수를 크기 <code>0xE8</code>(232바이트)로 불렀습니다. 실행은 할당 함수 입구에서 멈췄습니다. 할당 함수가 돌아갈 위치 바로 다음 호출이 색공간 화면 생성자입니다.</li>
 </ol>
-<p>허용 판정에는 <code>app+0x56</code>이 관여합니다. 깨움 <code>0x10</code> 구간을 실행해 이 바이트를 0으로 만든 뒤 전환 함수를 부르면, 판정이 거부(0)로 나오고 등록부 조회 없이 끝났습니다.</p>
+<p>깨움 <code>0x10</code> 구간으로 <code>app+0x56</code>과 <code>app+0x58</code>을 지운 뒤 전환 함수를 직접 부르면, 판정이 거부(0)로 나오고 등록부 조회 없이 끝났습니다. <a href="#handoff">허용 시험과 달라진 조건</a>을 함께 봐야 합니다.</p>
 <div class="callout model"><strong class="label">시험 조건</strong>
 <p>깨움 값은 작업 구간에 직접 넣었습니다. 깨움 <code>0x8</code>과 <code>0x10</code>을 실제 장치 이벤트와 연결한 것이 아닙니다. 깨움 <code>0x8</code> 구간은 뒤에 오는 가상 호출 전에, 깨움 <code>0x10</code> 구간은 알림 호출 <code>0x309E18</code> 전에 멈췄습니다. 사전 처리가 읽는 값도 준비해 넣었습니다. 키 <code>0x17</code>을 읽는 별도 상태 제공자의 13바이트와 문맥 객체의 두 바이트는 0으로, 초기화 완료 플래그는 켜진 상태로 두었습니다.</p></div>
 
@@ -441,6 +441,51 @@
 </details>
 </section>
 
+<section id="handoff">
+<h2>대기 요청을 교체한 뒤 어디까지 확인했나</h2>
+<p class="takeaway">이미 차 있던 자리에 새 요청을 쓴 두 동작 중 <code>0x0B</code>는 별도 시험에서 복사까지, <code>0x2E</code>는 교체까지만 확인했습니다. 232바이트 할당을 요청한 사례에서는 비어 있던 자리에 동작 <code>0x1D</code>가 들어갔습니다.</p>
+<p><a href="ui-dispatch.json">화면 전환 기록</a>과 <a href="color-ui.json">색공간 메뉴 기록</a>을 각각의 검증 코드와 대조했습니다. 이번에는 원본 파일이 없어 펌웨어 해시를 새로 측정하거나 ARM 코드를 다시 실행하지 못했습니다. 아래의 관측은 앞선 PC 시험에서 나온 것이고, 출처의 가짓수는 그 값으로 계산한 모델 결과입니다.</p>
+
+<h3>교체한 요청과 전환까지 간 요청</h3>
+<div class="table-wrap"><table>
+<caption>대기 레코드의 처음 대상과 동작별로 확인한 마지막 단계</caption>
+<thead><tr><th scope="col">시험과 입력</th><th scope="col">대기 기록</th><th scope="col">이후에 확인한 것</th></tr></thead>
+<tbody>
+<tr><th scope="row">상위 메뉴 <code>0x1D</code><br>처음 대상 0</th><td>캐시 0일 때는 필터에서 끝났습니다. 캐시를 다시 채운 뒤 빈 자리에 대상 <code>0xB4</code>를 썼습니다.</td><td>마지막 깨움 요청값을 복사 구간에 직접 넣었습니다. 처리 중 레코드의 일곱 필드는 사전 처리와 허용 판정에 들어갈 때, 할당 함수 입구에서 모두 일치했습니다.</td></tr>
+<tr><th scope="row">종류 1, <code>0x0B</code><br>처음 대상 <code>0x55</code></th><td>기록 함수를 직접 부르면 기존 요청을 교체했습니다.</td><td>복사 대조 세 건에서 매번 같은 조건으로 교체를 다시 했습니다. 두 건은 처리 중 레코드로 값이 옮겨졌고 한 건은 대기에 남았습니다. 세 건 모두 전환 전에 끝났습니다.</td></tr>
+<tr><th scope="row">종류 1, <code>0x2E</code><br>처음 대상 <code>0x55</code></th><td>기록 함수를 직접 부르면 기존 요청을 교체했습니다.</td><td>이 동작의 대기값을 복사하거나 전환 함수에 넘긴 기록은 없습니다.</td></tr>
+</tbody></table></div>
+<p>점유 상태에서 종류 2와 동작 <code>0x0B</code>를 주면 기존 요청이 유지됐습니다. 그런데 복사 대조에는 같은 종류와 동작의 레코드가 등장합니다. 검증기가 다른 대기 위치 <code>app+0xC8</code>에 직접 넣은 값입니다. 이 사례로는 종류 2의 요청이 기록 함수를 거쳐 들어올 수 있는지 알 수 없습니다.</p>
+
+<h3>같은 처리 중 레코드로 허용과 거부를 시험한 방법</h3>
+<p>두 시험에서 사전 처리와 허용 판정에 넘긴 레코드의 주소는 <code>app+0x68</code>이었고, 동작 <code>0x1D</code>를 포함한 일곱 필드가 같았습니다. 다만 검증기가 제어를 넘긴 위치와 준비한 상태도 함께 달랐습니다.</p>
+<ul>
+<li><strong>허용</strong> 시험은 깨움 <code>0x8</code> 구간에서 <code>app+0x56</code>을 1로 만든 뒤 <code>0x30AA38</code>에 <code>r0=0x800</code>을 넣었습니다. 등록부에서 <code>0x42</code>, <code>0xB4</code>를 차례로 조회하고 할당 함수 입구에 도달했습니다.</li>
+<li><strong>거부</strong> 시험은 그 뒤 같은 메모리에서 <code>app+0x58</code>을 1로 준비하고 깨움 <code>0x10</code> 구간으로 <code>+0x56</code>과 <code>+0x58</code>을 모두 지웠습니다. 전환 함수 <code>0x3099A0</code>을 직접 불렀고 등록부를 조회하지 않았습니다. 이 비교만으로 <code>+0x56</code> 하나의 효과를 분리할 수 없습니다.</li>
+</ul>
+<p>다른 레코드의 우선순위를 본 시험에서는 초기화 직후 세 레코드를 검사하고, 깨움 0으로 <code>0x30AA38</code>부터 <code>0x30AA70</code> 직전까지 실행했습니다. 그 뒤 검증기는 <code>+0x68</code>과 <code>+0x98</code>의 대상만 각각 <code>0xB4</code>와 <code>0x55</code>로 썼습니다. 나머지 필드는 다시 읽지 않았습니다. <code>0x800</code>을 넣고 전환 함수 입구에서 멈췄을 때 인수는 <code>app+0x98</code>이었습니다. 완전한 두 요청의 경쟁이나 선택 뒤의 허용 여부는 미확인입니다.</p>
+
+<h3>복사 결과로 두 대기 위치를 구별할 수 있는 범위</h3>
+<p>세 복사 대조에서 두 대기 레코드는 <strong>대상, 종류, 첫 번째 워드 인수</strong>만 달랐습니다. 일반 대기 위치 <code>+0xB0</code>의 세 값은 <code>0xB4</code>, 1, <code>0x11223344</code>였습니다. 별도로 채운 <code>+0xC8</code>은 <code>0x77</code>, 2, <code>0x99AABBCC</code>였습니다. 두 깨움 비트를 함께 넣었을 때 처리 중 레코드는 일곱 필드 모두 일반 대기값과 일치합니다. 하지만 예를 들어 둘째 워드 인수는 어느 쪽에서 읽어도 <code>0x55667788</code>입니다.</p>
+<div class="callout model"><strong class="label">출처를 세는 가정</strong>
+<p>각 깨움 값에 대해 값이 채워진 출력 한 곳만 봅니다. 각 필드가 두 대기 레코드 중 한쪽의 같은 위치에서 온다고 가정합니다. 필드 대신 개별 바이트를 고르는 경우도 따로 셉니다. 시험값을 바꿔도 각 위치에서 선택하는 출처는 고정합니다. 첫 워드, 빈 자리, 초기화 결과와 제3의 출처는 제외합니다.</p></div>
+<div class="table-wrap"><table class="compact">
+<caption>깨움 값 하나당 같은 출력을 설명할 수 있는 출처 조합 수</caption>
+<thead><tr><th scope="col">두 번째 대기 레코드의 준비 방법</th><th scope="col">같은 필드 / 7개</th><th scope="col">필드별 조합</th><th scope="col">같은 바이트 / 16개</th><th scope="col">바이트별 조합</th></tr></thead>
+<tbody>
+<tr><th scope="row">공개 시험의 입력 그대로</th><td>4</td><td>16</td><td>10</td><td>1,024</td></tr>
+<tr><th scope="row">네 필드를 바꾸고 동작은 <code>0x2E</code>로 설정한 모델</th><td>0</td><td>1</td><td>3</td><td>8</td></tr>
+<tr><th scope="row">같은 네 필드를 바꾸되 동작 자리에 <code>0xA1B2C32E</code>를 넣은 모델</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<p>출발 화면, 동작, 1바이트 인수, 둘째 워드 인수는 값이 같습니다. 각각 두 출처가 가능해 필드별로 2⁴ = 16가지가 남습니다. 바이트별로는 1 + 4 + 1 + 4 = 10곳이 같아 2¹⁰ = 1,024가지입니다. <code>0x800</code>만, <code>0x80000000</code>만, 두 비트를 함께 넣은 시험마다 같은 수가 나옵니다. 이 수는 모델에서 같은 결과를 낼 수 있는 조합의 개수입니다.</p>
+<p>어느 한 곳이라도 계속 같은 값을 두면 그 위치의 출처가 둘 다 가능합니다. 따라서 두 번째 입력만 바꿀 때 최소 네 필드, 바이트별로는 열 곳을 달리해야 합니다. 표의 두 모델은 출발 화면을 <code>0x55</code>, 1바이트 인수를 <code>0xCC</code>, 둘째 워드 인수를 <code>0xAABBCCDD</code>로 둡니다. 동작 <code>0x0B</code>와 <code>0x2E</code>는 상위 세 바이트가 모두 0입니다. 마지막 행의 32비트 값은 이 세 자리도 구별하려고 만든 복사 시험용 표지입니다. 유효한 메뉴 동작인지는 가정하지 않았습니다. 마지막 두 행의 입력으로 펌웨어를 실행한 기록은 없습니다.</p>
+
+<h3>할당 요청과 별도 생성 시험이 만나는 지점</h3>
+<p>두 공개 기록에서 <code>0x6D9E7C</code>부터 <code>0x6D9E90</code> 직전까지 20바이트의 해시가 같습니다. 할당 함수의 복귀 위치 <code>0x6D9E84</code>는 기존 정적 분석에서 생성자 <code>0x4377A0</code>를 부르는 위치입니다. <a href="color-ui.html#route">별도 생성 시험</a>은 <code>0x6D8F3C</code>에서 화면 ID를 직접 주고 할당 함수를 대체했습니다. 등록 위치는 <code>4 × 0xB4 = 0x2D0</code>이고 임시값 <code>screen+0xE7</code>은 요청한 232바이트의 마지막 바이트에 해당합니다. 이 시험이 확인한 것은 생성 뒤 그 값이 0이라는 점입니다. 생성 전 값과 그 위치에 쓴 순간을 따로 기록하지 않았습니다.</p>
+<p>다음 검증에서는 같은 진입점과 초기 상태를 유지한 채 <code>app+0x56</code>만 바꿔 비교해야 합니다. 두 대기 레코드의 출처를 확인하려면 복사 구간에서만 위 표지를 쓰고, 실제 동작의 할당·생성 여부는 온전한 요청을 사용해 한 실행에서 따로 추적해야 합니다.</p>
+<p class="small"><a href="ui-handoff.json">대조 결과와 시험 설계</a> · <a href="../tools/check_ui_handoff.py">재현 코드</a> · <a href="../tests/test_ui_handoff.py">출처 조합 전수 검사</a> · <a href="../verify_ui_dispatch.py">전환 시험 코드</a> · <a href="../verify_color_ui.py">색공간 시험 코드</a></p>
+</section>
+
 <section id="limits">
 <h2>한계와 남은 과제</h2>
 <p>이 문서는 “조건이 이렇게 준비되면 원본 코드가 이렇게 움직인다”는 것까지 확인했습니다. 실제 카메라에서 그 조건이 언제 만들어지는지는 다루지 못했습니다.</p>
@@ -456,6 +501,10 @@
 
 <section id="reproduce">
 <h2>재현 방법</h2>
+<p>공개 기록과 검증 코드의 대조, 출처 조합 계산에는 Python 3.12와 표준 라이브러리만 필요합니다. 저장소 최상위 폴더에서 실행합니다.</p>
+<pre><code>python tools/check_ui_handoff.py --compare analysis/ui-handoff.json
+python -m unittest discover -s tests -p test_ui_handoff.py -v</code></pre>
+<h3>원본을 사용한 이전 시험의 재현</h3>
 <p>검증기는 복호화한 펌웨어 파일 <code>decoded.bin</code>을 입력으로 받습니다(<a href="firmware-structure.html">펌웨어 파일 구조와 복호화</a>). 에뮬레이터는 Unicorn 2.1.4이고 CPU 모델은 Cortex-A9입니다.</p>
 <pre><code>python verify_ui_dispatch.py decoded.bin --compare analysis/ui-dispatch.json</code></pre>
 <p>검증기는 파일 해시, 분기, 가상 함수 표, 키 표를 먼저 확인하고 나서 원본 코드를 실행합니다. 결과가 저장소의 <code>ui-dispatch.json</code>과 다르면 실패합니다.</p>

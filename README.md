@@ -63,6 +63,8 @@
 
 [메뉴에서 고른 값과 저장 요청의 관계](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/settings-storage.html#menu-save)를 알아보려고 메뉴 20건과 별도 저장 시험 11건을 대조했습니다. 설정 번호·초깃값·선택값이 같은 34쌍 중 10쌍은 메뉴가 RAM에 쓰지 않았는데도 저장 시험에 섹터 요청이 있습니다. 색공간 저장 시험 두 건은 준비 버퍼 해시·세대·반환값까지 같아도 목적지가 섹터 13과 22로 갈립니다.
 
+[화면 전환 요청을 교체한 뒤의 추적 범위](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/ui-dispatch.html#handoff)를 공개 기록과 검증 코드로 대조했습니다. 기존 요청을 바꾼 동작 `0x0B`는 별도 복사 시험에 쓰였고 `0x2E`는 교체까지만 확인했습니다. 두 대기 레코드의 일곱 필드 중 네 개는 값이 같아 복사 결과만으로 출처를 구별할 수 없습니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
@@ -145,6 +147,7 @@ python verify_installation.py .private/decoded/decoded.bin --emulate --compare a
 python verify_ui_resources.py .private/decoded/decoded.bin --compare analysis/ui-resources.json
 python verify_color_ui.py .private/decoded/decoded.bin --compare analysis/color-ui.json
 python verify_ui_dispatch.py .private/decoded/decoded.bin --compare analysis/ui-dispatch.json
+python tools/check_ui_handoff.py --compare analysis/ui-handoff.json
 python verify_settings_storage.py .private/decoded/decoded.bin --compare analysis/settings-storage.json
 python tools/check_menu_save.py --compare analysis/menu-save.json
 python verify_preserved_record.py .private/decoded/decoded.bin --compare analysis/preserved-record.json
