@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: RAW File Format 메뉴와 두 파일 형식</a></li><li><a href="#mapping">분석 대상은 제조사 대응표에 공통으로 있는 항목입니다</a></li><li><a href="#events">고르기와 적용은 서로 다른 단계입니다</a></li><li><a href="#text">메뉴 글자는 리소스에서 글리프 배열로 준비됩니다</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: RAW File Format 메뉴와 두 파일 형식</a></li><li><a href="#mapping">분석 대상은 제조사 대응표에 공통으로 있는 항목입니다</a></li><li><a href="#events">고르기와 적용은 서로 다른 단계입니다</a></li><li><a href="#text">메뉴 글자는 리소스에서 글리프 배열로 준비됩니다</a></li><li><a href="#glyph-identity">글리프 길이와 해시로 원래 주소를 알 수 있을까?</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -256,10 +256,10 @@
 </figure>
 
 <h3>글자 객체에 들어가는 값</h3>
-<p>리소스 레코드는 20바이트이고 위젯 번호, 종류(4), 언어 표 주소, 3, 0 순서로 들어 있습니다. 글자 객체가 만들어지면 객체의 <code>+0x90</code>에 언어 표 주소가, <code>+0x84</code>에 16비트 스타일 값이 기록됩니다. 세 레코드의 스타일 값은 모두 4였습니다.</p>
+<p>리소스 레코드는 20바이트이고 위젯 번호, 종류(4), 언어 표 주소, 3, 0 순서로 들어 있습니다. 글자 객체가 만들어지면 객체의 <code>+0x90</code>에 언어 표 주소가, <code>+0x84</code>에 16비트 스타일 값이 기록됩니다. 세 글자 객체의 스타일 값은 모두 4였습니다.</p>
 
 <h3>언어에 따라 달라지는 글리프 준비</h3>
-<p>준비 함수는 활성 언어 인덱스로 언어 표의 한 칸을 고릅니다. 언어마다 글리프 데이터가 1바이트 단위인지 2바이트 단위인지는 별도의 표가 정합니다. 어느 쪽이든 결과는 16비트 배열이고 길이에는 끝 표시(0)가 포함됩니다. 글자 객체의 <code>+0xAC</code>가 0이 아니면 활성 언어와 상관없이 인덱스 0을 씁니다.</p>
+<p>준비 함수는 활성 언어 인덱스로 언어 표의 한 칸을 고릅니다. 언어마다 글리프 데이터가 1바이트 단위인지 2바이트 단위인지는 별도의 표가 정합니다. 어느 쪽이든 결과는 16비트 배열이고 길이에는 끝 표시(0)가 포함됩니다. 활성 인덱스 10에서 글자 객체의 <code>+0xAC</code>를 1로 설정하자 세 문구 모두 인덱스 0과 같은 결과가 나왔습니다.</p>
 <div class="table-wrap"><table>
 <caption>글리프 준비 12건: 준비된 16비트 단위 수(끝 표시 포함)</caption>
 <thead><tr><th>문구</th><th class="n">언어 인덱스 0<br>(1바이트 소스)</th><th class="n">언어 인덱스 9<br>(1바이트 소스, 빈 문구)</th><th class="n">언어 인덱스 10<br>(2바이트 소스)</th><th class="n">인덱스 10에서<br>인덱스 0 강제</th></tr></thead>
@@ -291,7 +291,7 @@
 <tr><th scope="row">검증용 대체</th><td>할당 함수 <code>0x712828</code>·<code>0x712860</code>, 화면 갱신 함수 <code>0x3E31E8</code>, <code>0x3E3370</code>, <code>0x51F4A8</code>, <code>0x3E2C9C</code>, <code>0x708774</code></td></tr>
 </tbody></table></div>
 <div class="table-wrap"><table class="compact">
-<caption>글리프 소스의 위치</caption>
+<caption>검증기가 비교에 사용한 글리프 소스의 파일 위치</caption>
 <thead><tr><th>문구</th><th>언어 인덱스 0</th><th>언어 인덱스 9</th><th>언어 인덱스 10</th></tr></thead>
 <tbody>
 <tr><th scope="row">RAW File Format</th><td><code>0xE4C7C5</code></td><td><code>0xE09DF6</code></td><td><code>0xE0AF48</code></td></tr>
@@ -300,6 +300,28 @@
 </tbody></table></div>
 <p class="small">준비된 배열의 SHA-256은 <a href="ui-resources.json">ui-resources.json</a>의 <code>text_cases</code>에 있습니다. 해시에는 끝 표시가 포함됩니다.</p>
 </details>
+</section>
+
+<section id="glyph-identity">
+<h2>글리프 길이와 해시로 원래 주소를 알 수 있을까?</h2>
+<p class="takeaway">RAW 형식 12건과 <a href="color-ui.html#render">색공간 5건</a>에서 길이가 같은 19쌍 중 13쌍은 결과 해시가 달랐습니다. 반대로 RAW의 인덱스 9에서는 서로 다른 세 주소의 예상 결과가 모두 끝 표시 하나로 같았습니다. 이때는 해시로도 어느 주소를 읽었는지 구별할 수 없습니다.</p>
+<div class="table-wrap"><table>
+<caption>RAW 형식 메뉴에서 길이와 해시가 각각 구별하는 것</caption>
+<thead><tr><th>비교한 조건</th><th>끝 표시 포함 길이</th><th>준비된 배열의 SHA-256</th></tr></thead>
+<tbody>
+<tr><th scope="row">PEF에서 인덱스 0과 10</th><td>둘 다 4단위</td><td>서로 다름</td></tr>
+<tr><th scope="row">인덱스 9에서 제목·PEF·DNG</th><td>모두 1단위</td><td>모두 16비트 0 하나의 해시</td></tr>
+<tr><th scope="row">인덱스 0(강제 없음)과 인덱스 10(0 강제)</th><td>각 문구끼리 같음</td><td>세 문구 모두 각각의 영어 결과와 일치</td></tr>
+</tbody></table></div>
+<p>두 검증기는 글자 객체의 <code>+0x90</code>에서 언어 표 주소를 확인했습니다. 준비 결과에서는 <code>+0</code>의 포인터와 <code>+4</code>의 부호 없는 16비트 길이를 읽고, 길이의 두 배만큼 바이트를 읽어 해시를 냈습니다. RAW의 <code>used_locale_index</code>, <code>source</code>, <code>source_unit_bytes</code>는 검증기가 시험 조건과 표에서 계산한 비교 기준입니다. 색공간은 인덱스 0과 비교했습니다. 두 시험 모두 준비 함수가 실제로 읽은 글리프 주소를 따로 기록하지 않았습니다.</p>
+<p>RAW 제목 위젯 <code>0x01500040</code>과 종류 3인 <code>0x01500049</code>는 같은 언어 표 <code>0xE3FE34</code>를 가리킵니다. 두 번째 위젯은 기존 정적 검사에만 나옵니다. 두 위젯으로 얻은 글리프 배열을 비교한 기록은 없습니다.</p>
+<h3>언어별로 주소를 맞바꾼다면</h3>
+<p>출력만으로 주소를 구별할 수 있는지 알아보려고 인덱스 0·9·10마다 세 문구의 소스 주소를 중복 없이 배정했습니다. 0 강제 조건에는 인덱스 0의 배정을 다시 썼습니다. 이 모델의 216가지 중 길이가 맞는 배정은 24가지, 해시까지 맞는 배정은 6가지입니다. 인덱스 0과 10에서는 길이가 같은 PEF와 DNG를 해시로 구별합니다. 인덱스 9에서는 세 주소의 여섯 순서가 모두 남습니다. 모든 인덱스에 같은 순서를 적용한다는 조건을 더하면 한 가지만 남습니다.</p>
+<p>공개된 영어 명칭 8개의 코드 값에서 <code>0x1E</code>를 빼고 끝 표시를 붙여 입력 해시를 확인했습니다. 각 값을 리틀 엔디언 16비트로 펼치면 영어 11건과 빈 문구 3건의 출력 해시가 재현됩니다. 0을 강제하지 않은 인덱스 10의 세 해시는 공개 기록끼리만 비교했습니다. RAW의 각 인덱스에서 소스 시작 위치에 단위 수와 소스 폭의 곱을 더하면 다음 문구의 위치와 맞았습니다(경계 6곳).</p>
+<p>할당 크기는 두 검증기 모두 누적 기록의 마지막 값과 비교합니다. RAW 8·9·12번째 시험은 직전과 같은 8바이트여서 새 기록을 생략해도 이 비교만은 통과합니다. 실제 할당 누락 여부는 알 수 없습니다. 다음에는 각 호출 전후의 기록 수와 언어 표에서 읽은 포인터를 함께 확인해야 합니다.</p>
+<p>이 대조는 <a href="ui-resources.json">RAW 기록</a>과 <a href="color-ui.json">색공간 기록</a>, <a href="../verify_ui_resources.py">RAW 검증기</a>와 <a href="../verify_color_ui.py">색공간 검증기</a>를 사용했습니다. 두 기록의 준비 구간 <code>0x873964</code>부터 <code>0x873A58</code> 직전까지 해시가 같습니다. 이번에는 원본 파일이 없어 원본 해시 확인과 ARM 재실행을 하지 못했습니다. 실기 표시는 미확인입니다.</p>
+<pre><code>python tools/check_ui_glyphs.py --compare analysis/ui-glyphs.json</code></pre>
+<p><a href="ui-glyphs.json">대조 결과</a> · <a href="../tools/check_ui_glyphs.py">재현 코드</a> · <a href="../tests/test_ui_glyphs.py">단위 시험</a></p>
 </section>
 
 <section id="limits">

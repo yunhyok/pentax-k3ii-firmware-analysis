@@ -1,0 +1,49 @@
+{
+  "scope": "Published PC replay records and verifier source only. No new A32 or camera run.",
+  "recorded_image_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/ui-resources.json": "2081e7c5eee3504b2f107616404fdfd463d39928adc67597ee424eb6afcbfcc9",
+    "analysis/color-ui.json": "058d42aa85c4a87c394432a7fd34bf102352e33f57638b25e0b228a108d12f97",
+    "verify_ui_resources.py": "52591d875c36cd95d483a024ec07d674917319ed9f7814cdde8df8d8e7abd5fd",
+    "verify_color_ui.py": "53d0a8b890487ceb6023d4d250ffd7f14da7381d704892b4fd6a30a60a6b1896"
+  },
+  "shared_range": {
+    "0x873964..0x873a58": "1ef22fb6688aa200123b8931de833e2da4fd31991023c088ec80200b2966890b"
+  },
+  "static_only_alias": {
+    "widget": "0x01500049",
+    "locale_row": "0xe3fe34",
+    "text_cases": 0
+  },
+  "reference": "RAW used_locale_index, source and width are verifier calculations. Color compares with index 0. Neither trial records which source was read.",
+  "output": "Pointer at +0 and unsigned 16-bit count at +4. Output hash includes final zero.",
+  "trials": 17,
+  "unique_widget_and_reference_index": 14,
+  "distinct_output_hashes": 12,
+  "trials_with_recomputed_output_hash": 14,
+  "raw_adjacent_reference_boundaries_checked": 6,
+  "raw_index_9_reference_offsets": [
+    "0xe09df6",
+    "0xe09df7",
+    "0xe09df8"
+  ],
+  "equal_count_pairs": 19,
+  "different_hash_among_ties": 13,
+  "same_hash_different_reference_offset": 3,
+  "raw_source_model": {
+    "assumption": "Bijective reassignment within each RAW index 0, 9, 10. Forced 0 reuses index 0. Compare outputs only, no source address observation.",
+    "tested": 216,
+    "matching_counts": 24,
+    "matching_counts_and_hashes": 6,
+    "of_those_same_permutation_at_all_indices": 1
+  },
+  "allocation_check": {
+    "raw_one_based_trials_matching_previous_byte_count": [
+      8,
+      9,
+      12
+    ],
+    "color_adjacent_matches": 0,
+    "limit": "Last logged size alone does not certify a fresh allocation."
+  }
+}
