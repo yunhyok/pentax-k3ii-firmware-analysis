@@ -20,7 +20,7 @@
 </header>
 <div class="layout">
 <!-- chrome:toc -->
-<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 저장 작업에 넘겨야 하는 것</a></li><li><a href="#records">생성부터 저장 준비까지 같은 여섯 레코드를 다시 씁니다</a></li><li><a href="#request">저장 이벤트에서 요청 슬롯까지 같은 레코드 주소가 유지됩니다</a></li><li><a href="#jpeg">JPEG 완료 코드가 만든 길이가 같은 객체의 저장 요청까지 이어집니다</a></li><li><a href="#buffer-origin">둘째 저장 요청은 어느 JPEG 완료값을 담고 있을까</a></li><li><a href="#retry-store">재시도에서 남은 길이가 저장 요청까지 이어질까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
+<nav class="toc" aria-label="이 문서의 목차"><h2 data-toc="no">이 문서에서</h2><ol><li><a href="#background">배경: 저장 작업에 넘겨야 하는 것</a></li><li><a href="#records">생성부터 저장 준비까지 같은 여섯 레코드를 다시 씁니다</a></li><li><a href="#request">저장 이벤트에서 요청 슬롯까지 같은 레코드 주소가 유지됩니다</a></li><li><a href="#jpeg">JPEG 완료 코드가 만든 길이가 같은 객체의 저장 요청까지 이어집니다</a></li><li><a href="#buffer-origin">둘째 저장 요청은 어느 JPEG 완료값을 담고 있을까</a></li><li><a href="#retry-store">재시도에서 남은 길이가 저장 요청까지 이어질까</a></li><li><a href="#store-row">저장 시험의 7번 행은 어디에서 왔을까</a></li><li><a href="#limits">한계와 남은 과제</a></li><li><a href="#reproduce">재현 방법</a></li><li><a href="#refs">근거 파일과 참고 자료</a></li></ol></nav>
 <!-- /chrome:toc -->
 <main class="doc" id="main">
 
@@ -490,6 +490,24 @@
 </ul>
 <p>두 경계 시험에서 가정한 결과 조합은 여섯 가지입니다. 다른 길이가 나오면 이 모델 밖의 결과입니다. 같은 작업에서 재시도 진입과 복귀, 출력 서술자 주소, 완료 명령의 발생 여부, <code>+0x2EC</code>에 쓴 값과 요청 슬롯 2의 주소·길이를 순서대로 기록해야 합니다. 완료 명령을 시험 코드가 넣으면 그 명령의 발생 여부를 판단할 수 없습니다. 요청을 관측하지 못한 경우에도 작업 종료와 관측 누락을 구별해야 합니다.</p>
 <p><span class="badge open">미확인</span> 공개 기록만으로는 재시도 뒤의 저장 여부나 길이 보정 여부를 결정할 수 없습니다. 실제 JPEG의 유효성, 파일 쓰기와 SD 기록도 이 비교 범위 밖입니다.</p>
+</section>
+
+<section id="store-row">
+<h2>저장 시험의 7번 행은 어디에서 왔을까</h2>
+<p class="takeaway">StoreImage 시험 두 곳에서 검증기가 7번 행에 저장 모듈 9를 직접 지정했습니다. 별도로 생성해 기록한 네 레시피 중 7번 행이 저장 단계로 확인된 것은 없습니다.</p>
+<p><span class="badge model">공개 기록 대조</span> <a href="../verify_store_image_records.py">저장 시험 코드</a>는 촬영 객체의 <code>+0x38</code>에 7을, 레시피의 <code>+0x10E</code>에 2바이트 값 9를 넣습니다. <a href="../verify_jpeg_buffers.py">레시피 검증기</a>는 16비트 값 128개씩 두 묶음에서 같은 번호의 유형과 모듈을 짝짓습니다. 0부터 세면 7번 행의 모듈 번호가 놓이는 위치는 <code>2 × (128 + 7) = 0x10E</code>입니다.</p>
+<table>
+<caption><a href="jpeg-buffers.json">생성 기록</a>에서 유형 5와 모듈 9를 모두 만족한 행</caption>
+<thead><tr><th scope="col">레시피 선택값</th><th scope="col">저장 단계의 행 번호</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>0x0C</code></th><td>34</td></tr>
+<tr><th scope="row"><code>0x10</code></th><td>해당 행 없음</td></tr>
+<tr><th scope="row"><code>0x13</code></th><td>42</td></tr>
+<tr><th scope="row"><code>0x15</code></th><td>77</td></tr>
+</tbody>
+</table>
+<p><code>0x10</code>처럼 저장 행이 없는 경우에도 모든 저장 행이 JPEG 뒤에 있는지 검사하는 식은 참이 됩니다. 순서 검사만으로 저장 단계의 존재를 입증할 수 없습니다. 이 목록으로는 네 레시피의 7번 행에 실제로 든 두 값이나 실기에서 저장 요청에 전달되는 레시피를 확인할 수 없습니다.</p>
+<p><a href="../tools/check_store_row.py">대조 코드</a> · <a href="store-row.json">결과 JSON</a>. 저장소에서 <code>python3 tools/check_store_row.py | cmp - analysis/store-row.json</code>으로 공개 기록 대조를 재현할 수 있습니다. 이번 대조에서는 원본 펌웨어나 카메라를 실행하지 않았습니다.</p>
 </section>
 
 <section id="limits">

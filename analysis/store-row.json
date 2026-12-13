@@ -1,0 +1,26 @@
+{
+  "basis": "Public Python fixtures and recorded stage indices only",
+  "fixture_write_lines": [
+    201,
+    202,
+    747,
+    748
+  ],
+  "capture_0x38": 7,
+  "module_offset": "0x10e",
+  "module": 9,
+  "type_5_module_9_rows_zero_based": {
+    "0xc": [
+      34
+    ],
+    "0x10": [],
+    "0x13": [
+      42
+    ],
+    "0x15": [
+      77
+    ]
+  },
+  "selectors_matching_fixture_row": [],
+  "limits": "Raw row 7 contents and runtime handoff are unverified."
+}
