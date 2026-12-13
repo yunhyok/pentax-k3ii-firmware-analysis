@@ -1,0 +1,206 @@
+{
+  "scope": "Published comparisons only. No image analysis, A32 replay or device test.",
+  "recorded_image_sha256": "1b87bf35b290e4b4e8910beb4055c34f97504b65e249ad65e5ccc0402bd14cfc",
+  "input_sha256": {
+    "analysis/color-ui.json": "058d42aa85c4a87c394432a7fd34bf102352e33f57638b25e0b228a108d12f97",
+    "analysis/ui-resources.json": "2081e7c5eee3504b2f107616404fdfd463d39928adc67597ee424eb6afcbfcc9",
+    "verify_color_ui.py": "53d0a8b890487ceb6023d4d250ffd7f14da7381d704892b4fd6a30a60a6b1896",
+    "verify_ui_resources.py": "52591d875c36cd95d483a024ec07d674917319ed9f7814cdde8df8d8e7abd5fd"
+  },
+  "color": {
+    "conditional_prefix": {
+      "assumption": "Equal relevant state and deterministic execution before the differing input. VM reused, so equality of all relevant state is not established.",
+      "no_notice_before_action_if_assumed": [
+        [
+          "sRGB to AdobeRGB",
+          "cancel AdobeRGB"
+        ],
+        [
+          "AdobeRGB to sRGB",
+          "cancel sRGB"
+        ]
+      ],
+      "no_request_before_choice_if_assumed": [
+        [
+          "AdobeRGB to sRGB",
+          "reconfirm AdobeRGB"
+        ],
+        [
+          "cancel sRGB",
+          "reconfirm AdobeRGB"
+        ]
+      ]
+    },
+    "root_r0_fixture": "0x10060000",
+    "checked_r1_r2_by_choice": [
+      {
+        "trials": 3,
+        "requests": [
+          [
+            1,
+            "0x0191300a"
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "trials": 4,
+        "requests": [
+          [
+            1,
+            "0x0191300e"
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "request_count_checked": 14,
+    "no_request_count_check": 1,
+    "depart_selected": 7,
+    "depart_selected_different_from_initial": 5,
+    "notice_r1_r3": [
+      "notify",
+      "action"
+    ],
+    "notice_checked_through": "action",
+    "write_order": [
+      "live",
+      "mirror"
+    ],
+    "static_request_call": "0x438240",
+    "projection_key": "A and B are the two checked requests, L live, M mirror, N notice",
+    "orders_permitted_by_log_comparisons": {
+      "ABLM": [
+        "NABLM",
+        "ANBLM",
+        "ABNLM",
+        "ABLNM",
+        "ABLMN"
+      ],
+      "AB": [
+        "NAB",
+        "ANB",
+        "ABN"
+      ],
+      "LM": [
+        "NLM",
+        "LNM",
+        "LMN"
+      ]
+    },
+    "distinguishable_by_value_pair": [
+      "sRGB to AdobeRGB",
+      "AdobeRGB to sRGB",
+      "confirm route 0x11"
+    ],
+    "indistinguishable_by_value_pair": [
+      "reconfirm sRGB",
+      "reconfirm AdobeRGB",
+      "confirm without choice event"
+    ],
+    "no_writes": [
+      "cancel AdobeRGB",
+      "cancel sRGB"
+    ]
+  },
+  "raw": {
+    "depart_opposite": 12,
+    "depart_initial": 12,
+    "root_service_hook": "0x708774",
+    "request_arguments_recorded": false
+  },
+  "request_model": {
+    "phases": [
+      "open",
+      "reverse on open",
+      "choose",
+      "reverse after choice",
+      "depart"
+    ],
+    "ordered_pairs_allowing_same_phase": 15,
+    "distinct_pairs_by_fixed_intermediate_count_checks": [
+      1,
+      3,
+      6,
+      10,
+      15
+    ]
+  },
+  "notice_model": {
+    "gaps": [
+      "before live",
+      "between writes",
+      "after mirror"
+    ],
+    "write_counts": [
+      0,
+      1,
+      2
+    ],
+    "live_mirror_by_transition": {
+      "0->0": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "0->1": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "1->0": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "1->1": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "limit": "Models describe log comparisons, not reachable code paths. No per-call request counts or common timestamps for requests, notifications and writes were published."
+}

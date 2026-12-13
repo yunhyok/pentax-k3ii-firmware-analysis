@@ -69,6 +69,8 @@
 
 [색공간에서 선택한 도움말만 켜졌는지](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/color-ui.html#focus-evidence) 공개 시험 7건을 대조했습니다. 선택·역조회 뒤 0으로 확인한 값은 시험용 위젯의 상태입니다. 반대쪽 도움말은 읽지 않아 양쪽이 모두 1이어도 검사를 통과합니다. 세 메뉴의 조회 위치를 비교해 시험용 위젯에 대응할 원본 레코드의 후보도 계산했습니다.
 
+[색공간 목록 요청과 알림이 설정 쓰기보다 먼저인지](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/color-ui.html#request-order) 대조했습니다. 선택 7건에서 확인한 목록 요청은 동작 처리보다 앞섭니다. 알림을 받을 때 현재값과 미러를 읽으면 값이 바뀐 3건에서 쓰기 전·사이·후를 구별할 수 있습니다. 같은 값을 쓴 3건에서는 누적 쓰기 횟수를 따로 기록해야 합니다.
+
 **새 조사:** [커스텀 이미지 11종 색 행렬·감마·DCP 생성](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html) 및 [RAW 노이즈 감소를 끌 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/raw-nr-feasibility.html)를 올렸습니다. 펌웨어 1.12의 `CC0`·`YC`·감마·`CSY`·조색 수치 표를 추출해 순수 Python 엔진(`tools/k3ii_color_engine.py`)과 독립 DCP 생성기(`tools/make_k3ii_profile.py`)를 구성하고 Unicorn 실행 결과와 8,361개 조합에서 0건 불일치를 확인했습니다.
 
 주제마다 안내 문서가 있습니다. 안내 문서에서 전체 그림을 본 뒤 세부 문서로 들어가면 읽기 쉽습니다.
@@ -154,6 +156,7 @@ python verify_ui_dispatch.py .private/decoded/decoded.bin --compare analysis/ui-
 python tools/check_ui_handoff.py --compare analysis/ui-handoff.json
 python tools/check_ui_glyphs.py --compare analysis/ui-glyphs.json
 python tools/check_ui_focus.py --compare analysis/ui-focus.json
+python tools/check_ui_requests.py --compare analysis/ui-requests.json
 python verify_settings_storage.py .private/decoded/decoded.bin --compare analysis/settings-storage.json
 python tools/check_menu_save.py --compare analysis/menu-save.json
 python verify_preserved_record.py .private/decoded/decoded.bin --compare analysis/preserved-record.json
