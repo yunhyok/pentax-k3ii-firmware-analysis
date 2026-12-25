@@ -142,6 +142,7 @@
 </tbody></table></div>
 <p>설정 블록 +0xC0이 0이 아닌 경우 <code>0x024DD6D4</code>가 <code>0x024D98D0</code>을 호출합니다. 이 함수는 선택 레코드 +0x1D~+0x1F에서 표 번호를 읽고 <code>0x4040BA60</code>에서 세 주소를 찾습니다. 공통 감마값을 64로 나눈 몫과 나머지로 선형 보간하고, 보간 증분은 0 방향으로 버립니다. 255번 점부터는 마지막 값을 유지합니다. Y는 (77R + 150G + 29B)를 256으로 나눈 몫입니다. +0xC0만 0으로 바꾸면 네 출력 모두 공통 감마로 돌아갔습니다.</p>
 <p>각 프리셋과 대조군에서 원본의 RGBY 6,144개 값과 NEON으로 확장한 30,720개 값이 Python 계산과 일치했습니다. 세 프리셋의 공통 곡선 768개 값도 확인했습니다. 선택 함수의 시드 준비 구간을 건너뛰고 보조 객체의 +0x63D를 0으로 둔 PC 시험입니다. 무작위 선택이나 최종 화질을 검증한 결과는 아닙니다.</p>
+<p><strong>후속 확인.</strong> 선택 함수는 채도·조색·샤프니스도 함께 씁니다. 세 프리셋의 값과 선택 뒤의 색 행렬·조색은 <a href="#cross-color-path">원본 실행</a> 구획에 정리했습니다.</p>
 <p><strong>기종 간 비교.</strong> K-3 II와 <a href="https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-processing">K-3 Mark III</a>의 채널 변환 표 세 개(총 1,536바이트)가 동일했습니다. 공통 감마와 후단 처리까지 같다는 뜻은 아닙니다. <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-processing">Q7</a>도 세 프리셋의 표 번호 순서는 같지만 4,096점 표를 직접 조회합니다.</p>
 <p><a href="../tools/check_cross_processing.py">검증 코드</a> · <a href="cross-processing.json">기종별 주소와 표 해시</a></p>
 <pre><code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code></pre>
@@ -192,6 +193,7 @@
 <p>색공간마다 모드 0~9와 채도 인덱스 0~8을 조합해 CC0 90개를 독립 정수식으로 계산했습니다. 기존 <a href="../tools/k3ii_color_engine.py">색 엔진</a>과 대조할 때는 모드 6의 채도 고정을 푼 경우도 별도로 시험했습니다. 색공간마다 53×81 = 4,293회에 걸쳐 CC0의 아홉 정수 전체를 비교했습니다. 서로 다른 모드 가운데 CC0 후보가 겹치는 유일한 예외는 모드 0과 9입니다. 두 모드가 한 RGBY 묶음에 함께 나타난 사례는 없었습니다.</p>
 <p><strong>모드 6의 영향.</strong> 일반 메뉴처럼 채도가 중립으로 고정된다면 RGBY와 CC0를 함께 셀 때 색공간별로 97 + 46 + 6 = <strong>149종</strong>입니다. 각 설정이 채도 인덱스를 자유롭게 고를 수 있다면 모드 6에서 한 묶음에 최대 다섯 설정이 있고 서로 다른 CC0 후보가 아홉 개이므로 최대 97 + 46 + 17 = <strong>160종</strong>까지 가능합니다. 실제로 어느 인덱스를 고르는지는 아직 모릅니다.</p>
 <p><strong>한계와 다음 검증.</strong> 이번에는 원본이 없어 기존 기록의 이미지 식별자와 선택 결과 해시를 대조했습니다. 원본 ARM 코드를 다시 실행하거나 새로 정적 분석하지 않았고 카메라도 조작하지 않았습니다. 다음은 원본의 SHA-256을 확인할 수 있을 때 선택 직후 <code>0x024C2598</code>에 실제로 전달되는 모드별 표 주소와 채도 인덱스를 PC에서 추적하는 일입니다. 특히 모드 6의 중립 고정과 모드 9의 표 선택을 확인해야 합니다. YC 변환, 조색, 실제 픽셀과 JPEG의 동등성은 이 비교로 판단할 수 없습니다.</p>
+<p><strong>후속 확인.</strong> <a href="#cross-color-path">원본 실행</a>에서 <code>0x024C2598</code>은 선택된 모드의 표와 설정 블록 +0x10의 인덱스를 받았습니다. 모드 6도 중립으로 고정되지 않아 RGBY와 CC0를 함께 세면 색공간별로 158종입니다.</p>
 <p><a href="../tools/check_cross_matrix_groups.py">독립 계산 코드</a> · <a href="cross-matrix-groups.json">비교 건수와 반례</a> · <a href="../tests/test_cross_matrix_groups.py">검사 코드</a> · <a href="k3ii-color-tables.json">기존 색 행렬 자료</a></p>
 <pre><code>python tools/check_cross_matrix_groups.py --compare analysis/cross-matrix-groups.json
 python -m unittest discover -s tests -p 'test_cross_matrix_groups.py' -v</code></pre>
@@ -224,6 +226,7 @@ python -m unittest discover -s tests -p 'test_cross_matrix_groups.py' -v</code><
 <p>다섯 경우를 구별하려면 예·아니요 비교가 최소 세 번 필요합니다. 20쌍에서 세 쌍을 뽑는 1,140가지 중 16가지가 다섯 경우를 구별했습니다. 입력 네 개만 쓰는 방법은 위 한 가지였습니다. 별도로 입력 세 개를 고르는 680가지도 전부 검사했으며, 같은 RGBY 안에서 세 입력만으로는 다섯 경우를 구별할 수 없었습니다.</p>
 <p><strong>해석의 한계.</strong> <code>000</code>만으로는 두 필드의 종류나 순서를 알 수 없습니다. 한 필드만 쓰는 경우에도 어느 행렬이 변하는지, 두 행렬이 같은 필드를 쓰는지 알려면 CC0와 YC를 따로 비교해야 합니다. <code>111</code>은 고정값이 중립인지 알려 주지 않습니다. 여러 필드값이 한 인덱스로 합쳐지거나 다른 상태가 개입하면 예측이 겹칠 수 있습니다. 네 입력으로 실제 매핑을 확정할 수는 없습니다.</p>
 <p><strong>다음 검증.</strong> 이번에는 원본이 없어 공개 기록의 식별자만 대조했습니다. 원본 코드의 PC 재실행이나 새 정적 분석, 실기 확인은 하지 않았습니다. 원본의 SHA-256을 확인할 수 있을 때 같은 초기 상태와 색공간에서 위 네 입력을 각각 선택하고, <code>0x024C2598</code>과 <code>0x024C255C</code>의 실제 표·인덱스와 각 행렬의 아홉 값을 따로 대조한 뒤 20쌍 전체로 확대할 계획입니다. 조색 적용 여부와 모드 9의 표 선택, 픽셀 및 JPEG의 동등성은 미확인입니다.</p>
+<p><strong>후속 확인.</strong> <a href="#cross-color-path">원본 실행</a>에서 세 비교는 <code>000</code>이었고, 행렬별로는 CC0가 +0x10을, YC가 +0x14를 따랐습니다. 모드 6을 둘 다 고정으로 둔 위 모델은 Cross Processing 경로와 다릅니다. 조색 인덱스는 모드 7이 +0x1C에서, 그 밖의 모드가 +0x14에서 읽고, 모드 9는 선택된 모드의 표를 씁니다.</p>
 <p><a href="../tools/check_cross_yc_groups.py">계산 및 탐색 코드</a> · <a href="cross-yc-groups.json">집계와 비교할 입력</a> · <a href="../tests/test_cross_yc_groups.py">독립 검사</a></p>
 <pre><code>python tools/check_cross_yc_groups.py --compare analysis/cross-yc-groups.json
 python -m unittest discover -s tests -p 'test_cross_yc_groups.py' -v</code></pre>
@@ -245,6 +248,7 @@ python -m unittest discover -s tests -p 'test_cross_yc_groups.py' -v</code></pre
 <p><strong>7·31·46·56·75·84·112·115·117·156·169·235·238</strong>의 13개 입력을 골라 서로 다른 RGBY 묶음까지 78쌍을 비교하면 5,066가지가 모두 구분됩니다. 이 방법은 14가지입니다. 같은 RGBY 안에서만 비교해야 한다면 이 결론을 적용할 수 없습니다.</p>
 <p>최솟값은 두 후보 필드의 값들을 연결해 확인했습니다. 한 입력에서 함께 나온 두 값을 선으로 이으면, 두 필드가 같은 출력을 설명하려면 선을 따라 이어진 값들은 전부 같은 출력을 내야 합니다. <code>+0x10</code>과 <code>+0x14</code>의 값 8 + 7개는 두 덩어리로 이어집니다. 값이 빠지면 그 값에서만 생기는 변화가 사라지고, 연결이 끊어지면 원래 다른 두 예측이 같아질 수 있습니다. 한 입력으로 연결할 수 있는 선은 하나이므로 최소 15 − 2 = 13개가 필요합니다. 13개를 고르는 2,380가지에서 세 필드 조합의 연결이 모두 유지되는지 검사했습니다. 별도로 출력이 두 종류 이하인 경우만으로도 12개를 고르는 모든 방법이 실패했습니다.</p>
 <p><strong>한계와 다음 검증.</strong> 원본이 없어 <a href="cross-selection.json">공개 선택 기록</a>과 <a href="../tools/check_cross_selection.py">선택 모델</a>을 사용했습니다. 새 바이너리 정적 분석, 원본 코드의 PC 실행, 실기 확인은 하지 않았습니다. 실제 행렬 선택이나 픽셀·JPEG의 동등성은 미확인입니다. 두 필드가 함께 작용하거나 RGB 표 순서가 직접 개입하면 이 분류가 맞지 않을 수 있습니다. 원본 확인 후에는 먼저 행렬별 표와 인덱스를 추적하고, 117만 다르면 두 후보 중 어느 필드를 읽는지 직접 확인해야 합니다. 모든 출력이 같아도 중립 여부나 <code>+0x14</code>에서 관측되지 않은 값 1·7의 동작은 알 수 없습니다.</p>
+<p><strong>후속 확인.</strong> <a href="#cross-color-path">원본 실행</a>에서 모드 6의 입력 17개는 모두 CC0가 +0x10, YC가 +0x14의 값을 인덱스로 그대로 받았습니다. 117만 다른 경우가 아니었습니다.</p>
 <p><a href="../tools/check_cross_mode6.py">열거와 최소 입력 탐색 코드</a> · <a href="cross-mode6.json">집계와 재현 입력</a> · <a href="../tests/test_cross_mode6.py">독립 검사</a></p>
 <pre><code>python tools/check_cross_mode6.py --compare analysis/cross-mode6.json
 python -m unittest discover -s tests -p 'test_cross_mode6.py' -v</code></pre>
@@ -275,6 +279,7 @@ python -m unittest discover -s tests -p 'test_cross_mode6.py' -v</code></pre>
 </tbody></table></div>
 <p>배율 395에서 모드 8, 523에서 모드 0·9의 sRGB 인덱스 8이 각각 처음으로 세 행 모두에서 제한값에 닿습니다. 이때는 위 방법으로 배율 후보를 두 개로 줄일 수 없습니다. 더 높은 배율에서 다른 표와 결과가 같아진다는 뜻은 아닙니다.</p>
 <p><strong>근거와 다음 검증.</strong> <a href="isp-paths.json">공개 연산 규칙</a>과 <a href="../verify_isp_numeric.py">기존 합성 시험의 생성 조건</a>으로 계수를 다시 계산해 <a href="isp-numeric.json">기존 PC 실행 기록</a> 10건과 모두 일치했습니다. 원본이 없어 새 바이너리 정적 분석, 원본 코드의 PC 재실행, 실기 확인은 하지 않았습니다. 원본 해시를 확인할 수 있을 때 23·153과 72·171에서 <code>0x024C2598</code>의 실제 표 주소·인덱스, 객체 <code>+0x210</code>의 게인과 <code>+0x212</code>의 배수 선택값, CC0를 함께 대조해야 합니다. 이 비교만으로 실제 픽셀과 JPEG의 동등성을 판단할 수 없습니다.</p>
+<p><strong>후속 확인.</strong> <a href="#cross-color-path">원본 실행</a>에서 선택 뒤 +0x44의 모드에 맞는 표가 전달됐습니다. 23·153은 <code>Desc[0]</code>·<code>Desc[4]</code>, 72·171은 <code>Desc[0]</code>·<code>Desc[5]</code>를 받았습니다. 게인은 256이었고 배수 선택값은 설정 블록 +0x18에서 옵니다.</p>
 <p><a href="../tools/check_cross_mode9.py">계산과 역산 코드</a> · <a href="cross-mode9.json">구별 범위와 검증 후보</a> · <a href="../tests/test_cross_mode9.py">경계·반례 검사</a></p>
 <pre><code>python tools/check_cross_mode9.py --compare analysis/cross-mode9.json
 python -m unittest discover -s tests -p 'test_cross_mode9.py' -v</code></pre>
@@ -299,6 +304,7 @@ python -m unittest discover -s tests -p 'test_cross_mode9.py' -v</code></pre>
 <p>초기 표의 Adobe RGB 인덱스 8에서 8,331~8,360은 <code>Desc[1]</code>·<code>Desc[4]</code>와, 8,361~8,444는 <code>Desc[3]</code>과 겹칩니다. 8,444에서 8,445로 넘어갈 때 오른쪽 아래 대각 성분의 계산값이 32,765에서 32,769로 바뀝니다. 후자는 부호 있는 16비트로 읽으면 −32,767입니다. 그래서 최종 계수가 2,047에서 −2,048로 바뀌고 다른 표의 후보가 사라집니다. 같은 초기 표의 8,445와 8,446은 여전히 같은 CC0를 만듭니다.</p>
 <p><strong>별도 역산.</strong> 비대각 성분은 대각선 보정의 영향을 받지 않습니다. 관측값이 −2,048이면 제한 전의 부호 있는 값은 −32,768~−2,048, 2,047이면 2,047~32,767입니다. 나머지 값은 그대로입니다. 각 성분에서 가능한 65,536 단위의 차이를 모두 고려해 배율 구간을 구하고 여섯 구간 집합의 교집합에서 아홉 값을 다시 계산했습니다. 이 방법으로 395·523의 전 조합, 위 반례와 초기 표의 8,330~8,445 경계를 따로 확인했습니다.</p>
 <p><strong>한계와 다음 검증.</strong> 모드 6도 아홉 인덱스를 허용한 공개 모델의 결과입니다. 실제 기기에서 어떤 배율과 표를 쓰는지, 같은 표를 쓰는 모드 0과 9 중 어느 쪽인지, 픽셀과 JPEG가 같은지는 알 수 없습니다. 원본이 없어 새 정적 분석과 원본 코드의 PC 실행을 하지 않았고 실기 확인도 하지 않았습니다. 원본 해시를 확인하면 위의 입력 23·153과 72·171의 실제 전달값을 대조합니다. 아래에서는 <a href="#cross-cc0-pairs">두 입력의 배율과 색공간이 공통일 때</a>의 구별 조건을 검증했습니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다.</p>
 <p><a href="../tools/check_cross_cc0_limits.py">전수 비교와 역산 코드</a> · <a href="cross-cc0-limits.json">구간 전체와 반례</a> · <a href="../tests/test_cross_cc0_limits.py">경계·역산·축소 비교 검사</a></p>
 <pre><code>python tools/check_cross_cc0_limits.py --compare analysis/cross-cc0-limits.json
 python -m unittest discover -s tests -p 'test_cross_cc0_limits.py' -v</code></pre>
@@ -342,6 +348,7 @@ python -m unittest discover -s tests -p 'test_cross_cc0_limits.py' -v</code></pr
 <p><strong>왜 두 입력이 최소인가.</strong> Adobe RGB에서 두 배율이 모두 1이면 <code>Desc[4]</code>를 제외한 모든 표가 각각 초기 표와 겹칩니다. <code>Desc[4]</code>도 위의 153 사례에서 겹칩니다. 그래서 한 입력이나 같은 표의 반복으로는 보장할 수 없습니다. 서로 다른 표 36쌍 중 28쌍은 배율 1에서 탈락합니다. <code>Desc[4]</code>를 포함한 여덟 쌍 중 일곱 쌍도 <a href="cross-cc0-pairs.json">배율 쌍별 반례</a>가 있습니다. 남은 한 쌍은 네 색공간 조합에서 전부 검사했습니다.</p>
 <p><strong>보장이 사라지는 조건.</strong> 배율이 0이면 모든 CC0가 영행렬입니다. 입력마다 배율을 자유롭게 고르면 Adobe RGB에서 34는 배율 1·인덱스 0, 158은 배율 8,992·인덱스 8로 각각 두 가설이 일치합니다. <a href="pipeline-analysis.html#matrix">공개 연산식</a>에서 배수 선택값 4일 때 배율은 게인과 같아 16비트 게인을 모두 허용하면 이 범위를 계산할 수 있습니다. 실제 촬영 경로가 그 게인·선택값·인덱스에 도달하는지, 두 입력의 배율이 같은지는 확인되지 않았습니다.</p>
 <p><strong>근거와 다음 검증.</strong> 원본이 없어 공개 수치와 모델을 대조했으며 새 바이너리 정적 분석, 원본 코드의 PC 실행과 실기 확인은 하지 않았습니다. 원본 해시를 확인할 수 있을 때 34·158에서 <code>0x024C2598</code>의 표·인덱스, 객체 <code>+0x210</code>과 <code>+0x212</code>에서 구한 배율, 색공간, CC0를 먼저 대조합니다. 23·153과 72·171은 각각 조정값과 RGBY를 맞춘 대조군으로 남습니다. 실제 표 선택과 픽셀·JPEG의 동등성은 미확인입니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다.</p>
 <p><a href="../tools/check_cross_cc0_pairs.py">전수 비교·관측값 역산 코드</a> · <a href="cross-cc0-pairs.json">전체 구간과 반례</a> · <a href="../tests/test_cross_cc0_pairs.py">독립 계산과 경계 검사</a></p>
 <pre><code>python tools/check_cross_cc0_pairs.py --compare analysis/cross-cc0-pairs.json
 python -m unittest discover -s tests -p 'test_cross_cc0_pairs.py' -v</code></pre>
@@ -371,6 +378,7 @@ python -m unittest discover -s tests -p 'test_cross_cc0_pairs.py' -v</code></pre
 </ul>
 <p><strong>전수 비교 방법.</strong> 각 입력에서 두 가설의 CC0 아홉 값이 정확히 일치하는 행렬을 찾고, 행렬마다 이를 만들 수 있는 두 가설의 배율을 따로 모았습니다. 예를 들어 양쪽 모두 Adobe RGB일 때 34에서 7종, 158에서 1,296종이 겹칩니다. 이 7 × 1,296쌍마다 가설별 두 배율 목록에서 가장 가까운 값을 찾았습니다. 가설마다 인덱스와 배율을 따로 고를 수 있어 두 최솟값을 동시에 달성할 수 있습니다. 배율을 입력별로 알 때는 먼저 두 가설의 배율 목록을 입력별로 교차했습니다. 네 색공간 조합에 대해 같은 비교를 하고, 별도로 연속 배율 구간의 끝점을 비교해 경계와 반례를 확인했습니다.</p>
 <p><strong>확인 범위.</strong> 원본이 없어 이번에는 공개 수치와 모델을 대조했습니다. 새 바이너리 정적 분석, 원본 코드의 PC 실행과 실기 확인은 하지 않았습니다. 위 배율·색공간·인덱스의 실제 도달 여부와 픽셀·JPEG 동등성은 미확인입니다. 원본 해시를 확인하면 두 입력에서 객체 <code>+0x210</code>의 게인, <code>+0x212</code>의 선택값, 색공간과 표·인덱스, CC0를 함께 대조합니다. 아래에서는 <a href="#cross-cc0-gain">게인은 같고 배수 선택값만 바뀌는 경우</a>를 따로 검증했습니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다.</p>
 <p><a href="../tools/check_cross_cc0_drift.py">배율 차이 전수 비교와 관측값 역산</a> · <a href="cross-cc0-drift.json">색공간별 경계와 반례 다섯 건</a> · <a href="../tests/test_cross_cc0_drift.py">별도 ISP 계산과 축소 전수 검사</a></p>
 <pre><code>python tools/check_cross_cc0_drift.py --compare analysis/cross-cc0-drift.json
 python -m unittest discover -s tests -p 'test_cross_cc0_drift.py' -v</code></pre>
@@ -407,6 +415,7 @@ python -m unittest discover -s tests -p 'test_cross_cc0_drift.py' -v</code></pre
 <p><strong>배율 0의 예외.</strong> 게인이 양수여도 1~3이면 배율이 0일 수 있습니다. sRGB에서 게인 1, 선택값 4→0, 인덱스 0→0을 두 가설에 함께 쓰면 배율은 1→0입니다. 34는 대각 성분만 2이고 158은 영행렬이어서 두 가설이 겹칩니다. 반대로 34만 배율이 0이면 네 색공간 조합 모두 겹침이 없습니다. 두 배율이 모두 0이면 두 CC0가 모두 영행렬입니다.</p>
 <p><strong>검증과 한계.</strong> <a href="#cross-cc0-drift">각 입력에서 겹치는 행렬</a>마다 배율 목록을 구했습니다. 배율 <var>f</var>와 배수 <var>m</var>에 대해 256<var>f</var> ≤ 게인 × <var>m</var> &lt; 256(<var>f</var> + 1)을 만족하는 게인만 모아 가설별로 두 입력의 집합을 교차했습니다. <code>explain_gain</code>은 관측쌍에서 각 가설·색공간·선택값 쌍별 게인 구간을 양 끝 포함으로 돌려줍니다. 별도 계산으로 게인 65,536개를 직접 열거해 123쌍 전체의 해시, 구간과 반례를 대조했습니다.</p>
 <p>이번에는 공개 기록과 모델만 사용했습니다. 원본이 없어 새 정적 분석과 원본 코드의 PC 실행을 하지 않았고 실기 확인도 하지 않았습니다. 실제 표 선택, 게인·선택값·인덱스의 도달 여부, 픽셀과 JPEG의 동등성은 미확인입니다. 원본 해시를 확인하면 두 입력의 <code>+0x210</code> 게인과 <code>+0x212</code> 선택값, 색공간, 표 주소와 인덱스, CC0를 대조합니다. 아래에서는 <a href="#cross-cc0-quartet">같은 RGBY 묶음의 입력 12·92를 추가했을 때</a>를 검증했습니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다.</p>
 <p><a href="../tools/check_cross_cc0_gain.py">게인 구간 역산과 전수 비교 코드</a> · <a href="cross-cc0-gain.json">색공간별 집계와 반례</a> · <a href="../tests/test_cross_cc0_gain.py">독립 연산과 경계 검사</a></p>
 <pre><code>python tools/check_cross_cc0_gain.py --compare analysis/cross-cc0-gain.json
 python -m unittest discover -s tests -p 'test_cross_cc0_gain.py' -v</code></pre>
@@ -444,6 +453,7 @@ python -m unittest discover -s tests -p 'test_cross_cc0_gain.py' -v</code></pre>
 </ul>
 <p><strong>검증과 한계.</strong> 공개 모델의 네 색공간 조합에서 기존 123쌍의 수와 정렬 해시를 대조한 뒤, 추가 행렬을 만들 수 있는 게인 집합을 입력별로 교차했습니다. 별도로 게인 65,536개를 직접 열거해 세 입력과 네 입력의 정렬 해시, 배수 선택값 조건과 반례의 구간을 확인했습니다. 아래 코드의 <code>explain</code>은 입력 번호별 CC0와 확인한 배수 선택값을 받아 각 가설·색공간에서 가능한 게인 구간을 양 끝 포함으로 돌려줍니다.</p>
 <p>원본이 없어 새 정적 분석, 원본 코드의 PC 실행과 실기 확인을 하지 않았습니다. 실제 표 선택, 게인·배수·인덱스의 도달 여부, 픽셀과 JPEG의 동등성은 미확인입니다. 원본 해시를 확인하면 네 입력의 실제 표 주소와 인덱스, <code>+0x210</code> 게인, <code>+0x212</code> 선택값, 색공간과 CC0를 대조합니다. 아래에서는 <a href="#cross-cc0-all">다른 RGBY 묶음까지 포함한 아홉 표 전체</a>를 비교했습니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다.</p>
 <p><a href="../tools/check_cross_cc0_quartet.py">전수 비교와 역산 코드</a> · <a href="cross-cc0-quartet.json">집계·반례·게인 구간</a> · <a href="../tests/test_cross_cc0_quartet.py">별도 ISP 계산과 축소 전수 검사</a></p>
 <pre><code>python tools/check_cross_cc0_quartet.py --compare analysis/cross-cc0-quartet.json
 python -m unittest discover -s tests -p 'test_cross_cc0_quartet.py' -v</code></pre>
@@ -476,9 +486,83 @@ python -m unittest discover -s tests -p 'test_cross_cc0_quartet.py' -v</code></p
 <p><strong>두 모드가 모두 필요합니다.</strong> 모드 6을 빼면 위의 높은 게인 반례가 나머지를 모두 설명합니다. 모드 4를 빼면 양쪽 모두 Adobe RGB, 게인 1, 배수 선택값 4인 <a href="cross-cc0-all.json">낮은 게인 반례</a>가 중립인 모드 6까지 설명합니다. 따라서 최소 입력 수는 두 개입니다. 모드 6의 입력 17개와 모드 4의 입력 36개에서 하나씩 고르면 612쌍이 나옵니다. 같은 RGBY 묶음 안에는 이런 쌍이 없습니다. 관측이 가정과 맞지 않으면 두 가설 모두 탈락할 수도 있습니다.</p>
 <p><strong>게인을 유지해야 하는 이유.</strong> 입력에 따라 게인을 바꿀 수 있다면 양쪽을 Adobe RGB와 배수 선택값 4로 두고, 입력 4에서 양쪽 게인 1과 인덱스 4·6을 고르면 겹칩니다. 입력 158에서는 게인을 각각 3,558·8,331로 바꾸고 양쪽 인덱스 8을 고르면 또 겹칩니다.</p>
 <p><strong>검증과 한계.</strong> 공개 기록에서 양수 배율 1~65,535와 두 색공간을 대조했습니다. 별도로 게인 65,536개를 직접 열거해 두 입력 34·158의 공통 구간을 확인하고, 남은 게인마다 표별로 양쪽 45×45가지 선택을 비교했습니다. 원본이 없어 새 정적 분석과 원본 코드의 PC 실행을 하지 않았고 실기도 조작하지 않았습니다. 실제 표 선택과 배율 도달 여부, 픽셀·JPEG 동등성은 미확인입니다. 원본 해시가 확인되면 입력 4·158에서 먼저 표 주소와 인덱스, 특히 모드 6의 중립 고정 여부를 확인하고 <code>+0x210</code> 게인과 <code>+0x212</code> 선택값, 색공간, CC0를 함께 대조합니다.</p>
+<p><strong>후속 확인.</strong> 두 가설 중 실제로 실행되는 쪽은 선택된 모드의 표를 쓰는 쪽입니다. 위 입력의 표와 인덱스, 게인과 배수 선택값의 출처는 <a href="#cross-color-path">원본 실행</a> 구획에 있습니다. 모드 6의 중립 고정은 적용되지 않았고 입력 4의 채도 인덱스는 5였습니다.</p>
 <p><a href="../tools/check_cross_cc0_all.py">아홉 표 비교 코드</a> · <a href="cross-cc0-all.json">입력 목록과 구간별 반례</a> · <a href="../tests/test_cross_cc0_all.py">별도 ISP 계산과 경계 검사</a></p>
 <pre><code>python tools/check_cross_cc0_all.py --compare analysis/cross-cc0-all.json
 python -m unittest discover -s tests -p 'test_cross_cc0_all.py' -v</code></pre>
+
+<h3 id="cross-color-path">선택 뒤 색 행렬과 조색에 실제로 전달되는 표와 인덱스</h3>
+<p><strong>원본 코드를 실행한 결과, 정지 화상 경로는 선택이 끝난 뒤의 모드에 맞는 표를 씁니다.</strong> 12월 13일 결산 뒤인 12월 25일에 추가한 기록입니다. 초기 표 <code>Desc[0]</code>을 유지하지 않습니다. 무작위 입력 256개 중 211개에서 <code>Desc[0]</code>이 아닌 표가 CC0·YC·조색 계산에 전달됐습니다. 채도와 색조 인덱스는 모드 6에서도 설정 블록의 값 그대로였습니다. 앞의 구획들이 원본을 확인할 수 있을 때로 미뤄 둔 질문의 답입니다.</p>
+<p>상위 함수 <code>0x024BC270</code>을 처음부터 실행했습니다. 이 함수는 <code>0x024BB544</code>(선택), <code>0x024BB1F0</code>(표 선택), <code>0x024BAC88</code>(정지 화상의 색 설정)을 이 순서로 부릅니다. 마지막 함수 안에서 <code>0x024C2774</code>가 <code>0x024C2598</code>(CC0)과 <code>0x024C255C</code>(YC)를 차례로 부르고, 이어서 <code>0x024DE628</code>이 조색값을 만듭니다. 다른 상위 함수의 <code>0x024BCA98</code>·<code>0x024BCAB4</code>·<code>0x024BCAD0</code>에도 같은 순서의 호출 명령이 있습니다. 이쪽은 명령만 확인하고 실행하지는 않았습니다.</p>
+<div class="table-wrap"><table>
+<caption>원본 실행에서 함수의 인수와 객체 값을 읽어 확인한 대응. 오프셋은 설정 블록 기준입니다.</caption>
+<thead><tr><th scope="col">전달되는 값</th><th scope="col">출처</th><th scope="col">확인한 내용</th></tr></thead>
+<tbody>
+<tr><th scope="row">표(디스크립터)</th><td>선택 뒤의 +0x44(모드)</td><td>CC0·YC·조색이 같은 디스크립터를 받습니다. 번호는 <a href="#modes">위의 모드 표</a>와 같습니다.</td></tr>
+<tr><th scope="row">CC0의 채도 인덱스</th><td>+0x10</td><td>모든 모드에서 값 그대로입니다.</td></tr>
+<tr><th scope="row">YC의 색조 인덱스</th><td>+0x14</td><td>값 그대로입니다. 모드 5·7의 표는 아홉 행렬이 같아 결과가 달라지지 않습니다.</td></tr>
+<tr><th scope="row">조색 인덱스</th><td>모드 7은 +0x1C, 그 밖은 +0x14</td><td>모드 5·7이 아닌 입력에서는 조색값이 모두 0이었습니다.</td></tr>
+<tr><th scope="row">게인 (객체 +0x210)</th><td>+0x92와 세 번째 인수</td><td>+0x92가 0이면 256입니다. 0이 아니면 세 번째 인수의 +0x430 값 0~8에 따라 256·279·304·332·362·395·431·470·512가 되고 9에서도 512였습니다. 명령을 읽으면 세 번째 인수의 +0x193이 0이 아닐 때 다시 256인데, 이 경우는 실행하지 않았습니다.</td></tr>
+<tr><th scope="row">배수 선택값 (객체 +0x212)</th><td>+0x18</td><td>0~4는 배수 64·91·128·181·256, 5는 128입니다.</td></tr>
+<tr><th scope="row">색공간 (객체 +0x1FC)</th><td>+0x24</td><td>1이면 Adobe RGB 행렬을 곱합니다.</td></tr>
+</tbody></table></div>
+
+<h4>프리셋 1~3의 채도와 조색</h4>
+<p>프리셋 레코드에는 <a href="#cross-processing">앞에서 본 키·대비·표 번호</a> 말고도 채도, 조색, 샤프니스 값이 있습니다. 선택 함수는 이를 설정 블록 +0x10, +0x14, +0x08에 씁니다. 세 프리셋 모두 모드가 5(Muted)이므로 +0x14는 조색 번호로 쓰입니다.</p>
+<div class="table-wrap"><table>
+<caption>세 프리셋의 레코드 값과 원본 실행에서 나온 매개변수 (sRGB, 게인 256, 배수 선택값 2). 메뉴 값은 저장값에서 4를 뺀 수입니다.</caption>
+<thead><tr><th scope="col">프리셋</th><th scope="col">채도</th><th scope="col">조색</th><th scope="col">샤프니스</th><th scope="col">CC0</th><th scope="col">YCOF</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>+4</td><td>8 (Cyan)</td><td>+2</td><td>376, −118, −2 / −83, 413, −74 / −33, −105, 394</td><td>128, −256</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>4 (Red)</td><td>−2</td><td>275, −19, 0 / −38, 344, −50 / −4, −8, 268</td><td>−128, 256</td></tr>
+<tr><th scope="row">3</th><td>+1</td><td>2 (Yellow)</td><td>−1</td><td>297, −40, −1 / −47, 358, −55 / −10, −30, 296</td><td>−256, 0</td></tr>
+</tbody></table></div>
+<p>세 프리셋 모두 Muted의 표 <code>Desc[8]</code>을 받았습니다. CC0·YC·YCOF는 <a href="../tools/k3ii_color_engine.py">공개 엔진</a>에서 Muted에 위 채도와 조색을 준 계산과 두 색공간에서 모두 같았습니다. 샤프니스는 설정 블록에 기록되는 값만 확인했습니다. <a href="https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-presets">K-3 Mark III</a>의 프리셋은 채도·키·대비 숫자가 같지만 조색을 별도 자리에 두고 그 값이 0입니다.</p>
+
+<h4>무작위 입력 256개</h4>
+<p>입력마다 같은 초기 상태에서 상위 함수를 한 번씩, 두 색공간에서 실행했습니다. 256개 모두 선택된 모드의 표를 받았고, 표 번호·인덱스·CC0·YC·YCOF가 공개 표로 계산한 값과 같았습니다.</p>
+<div class="table-wrap"><table>
+<caption>선택된 모드별 입력 수와 전달된 표. <code>Desc[0]</code>이 아닌 경우는 211건입니다.</caption>
+<thead><tr><th scope="col">모드</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th></tr></thead>
+<tbody>
+<tr><th scope="row">입력 수</th><td>32</td><td>14</td><td>17</td><td>21</td><td>36</td><td>66</td><td>17</td><td>18</td><td>22</td><td>13</td></tr>
+<tr><th scope="row">표</th><td><code>Desc[0]</code></td><td><code>Desc[1]</code></td><td><code>Desc[2]</code></td><td><code>Desc[3]</code></td><td><code>Desc[4]</code></td><td><code>Desc[8]</code></td><td><code>Desc[9]</code></td><td><code>Desc[10]</code></td><td><code>Desc[5]</code></td><td><code>Desc[0]</code></td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<caption>앞 구획에서 확인 대상으로 꼽은 입력의 관측값 (sRGB, 게인 256, 배수 선택값 2). CC0는 첫 행만 적었고 전체 값은 기록 파일에 있습니다.</caption>
+<thead><tr><th scope="col">입력</th><th scope="col">선택된 모드</th><th scope="col">표</th><th scope="col">채도 인덱스</th><th scope="col">색조 인덱스</th><th scope="col">CC0 첫 행</th></tr></thead>
+<tbody>
+<tr><th scope="row">23</th><td>9</td><td><code>Desc[0]</code></td><td>6</td><td>5</td><td>455, −202, 3</td></tr>
+<tr><th scope="row">153</th><td>4</td><td><code>Desc[4]</code></td><td>6</td><td>5</td><td>591, −310, −25</td></tr>
+<tr><th scope="row">72</th><td>9</td><td><code>Desc[0]</code></td><td>7</td><td>5</td><td>493, −241, 4</td></tr>
+<tr><th scope="row">171</th><td>8</td><td><code>Desc[5]</code></td><td>0</td><td>7</td><td>332, −66, −10</td></tr>
+<tr><th scope="row">34</th><td>5</td><td><code>Desc[8]</code></td><td>3</td><td>2</td><td>257, 0, −1</td></tr>
+<tr><th scope="row">158</th><td>4</td><td><code>Desc[4]</code></td><td>7</td><td>1</td><td>640, −366, −18</td></tr>
+<tr><th scope="row">4</th><td>6</td><td><code>Desc[9]</code></td><td>5</td><td>3</td><td>436, −207, 27</td></tr>
+<tr><th scope="row">56</th><td>6</td><td><code>Desc[9]</code></td><td>5</td><td>0</td><td>436, −207, 27</td></tr>
+<tr><th scope="row">75</th><td>6</td><td><code>Desc[9]</code></td><td>1</td><td>8</td><td>329, −86, 13</td></tr>
+<tr><th scope="row">84</th><td>6</td><td><code>Desc[9]</code></td><td>6</td><td>8</td><td>470, −245, 31</td></tr>
+<tr><th scope="row">169</th><td>6</td><td><code>Desc[9]</code></td><td>5</td><td>3</td><td>436, −207, 27</td></tr>
+</tbody></table></div>
+<p><strong>모드 9와 다른 모드.</strong> 23과 153은 조정값 다섯 개가 같지만 표가 달라 CC0의 아홉 값이 모두 다릅니다. 72와 171도 RGBY는 같고 표가 다릅니다.</p>
+<p><strong>모드 6은 중립으로 고정되지 않습니다.</strong> 56과 169는 +0x10이 같아 CC0가 같고 +0x14가 달라 YC가 다릅니다. 75와 84는 반대로 YC가 같고 CC0가 다릅니다. <a href="#cross-yc-groups">앞에서 정한 세 비교</a>의 결과는 <code>000</code>이고, 행렬별로는 CC0가 +0x10을, YC가 +0x14를 따릅니다. Reversal Film의 공장 기본 레코드에는 두 자리가 모두 4(중립)로 들어 있습니다. 이 값이 설정 블록에 들어온다면 일반 메뉴의 Reversal Film은 공개 모델의 결과와 같고, 달라지는 것은 Cross Processing이 모드 6에 다른 값을 써 넣을 때입니다. 일반 메뉴에서 설정 블록을 채우는 과정은 추적하지 않았습니다. 무작위 입력에 나오지 않은 인덱스 값은 실행하지 않았지만, 두 호출까지의 명령에 값에 따른 분기는 없습니다. RGBY와 CC0를 함께 세면 색공간별로 158종이고, YC와 YCOF까지 합치면 설정 160종이 모두 구별됩니다.</p>
+<p><strong>모드 7의 조색은 다른 필드에서 읽습니다.</strong> Bleach Bypass일 때만 조색 인덱스가 +0x1C에서 옵니다. 선택 함수는 이 필드에 쓰지 않으므로 무작위 레코드의 +0x14 값은 모드 7의 조색을 바꾸지 않습니다. 입력 22에서 +0x1C에 0~8을 넣자 조색 표의 아홉 값이 차례로 나왔고, 모드 5인 입력 0에서는 같은 조작에 변화가 없었습니다. 실제 촬영에서 +0x1C에 들어 있는 값은 확인하지 않았습니다. 위 집계는 0으로 둔 결과입니다.</p>
+<div class="table-wrap"><table>
+<caption>무작위 선택이 쓰는 내부 레코드 다섯 개를 원본에서 읽은 값. 메뉴 값으로 적었고 조색은 번호입니다.</caption>
+<thead><tr><th scope="col">레코드</th><th scope="col">선택 횟수</th><th scope="col">모드</th><th scope="col">채도</th><th scope="col">색조 또는 조색</th><th scope="col">키 / 대비</th><th scope="col">샤프니스</th><th scope="col">R / G / B 표 번호</th></tr></thead>
+<tbody>
+<tr><th scope="row">+0x2C</th><td>35</td><td>5 (Muted)</td><td>0</td><td>조색 4 (Red)</td><td>+4 / −3</td><td>−2</td><td>2 / 1 / 0</td></tr>
+<tr><th scope="row">+0x4C</th><td>26</td><td>4 (Vibrant)</td><td>0</td><td>색조 0</td><td>0 / 0</td><td>0</td><td>1 / 0 / 2</td></tr>
+<tr><th scope="row">+0x6C</th><td>16</td><td>0 (Natural)</td><td>0</td><td>색조 0</td><td>0 / 0</td><td>−1</td><td>0 / 2 / 1</td></tr>
+<tr><th scope="row">+0x8C</th><td>18</td><td>5 (Muted)</td><td>−4</td><td>조색 0 (Off)</td><td>+4 / +3</td><td>−2</td><td>0 / 2 / 1</td></tr>
+<tr><th scope="row">+0xAC</th><td>6</td><td>3 (Landscape)</td><td>+3</td><td>색조 +3</td><td>+1 / +4</td><td>−1</td><td>0 / 1 / 2</td></tr>
+</tbody></table></div>
+<p>모드는 <a href="#cross-matrix-groups">앞에서 선택 횟수로 추론한</a> 5·4·0·5·3과 같습니다. 첫 레코드는 프리셋 2와 값이 같습니다. 이 다섯 개와 선택 모델이 만든 155건을 합치면 <a href="cross-selection.json">선택 기록</a>의 설정 해시가 그대로 나옵니다.</p>
+<p><strong>건너뛰는 조건.</strong> 정지 화상 함수는 직전 호출과 달라진 항목을 표시하는 바이트(객체 +0x1B37F~+0x1B385)를 읽습니다. 이 값은 선택보다 먼저 계산됩니다. 위 실행은 정적 초기화 직후의 첫 호출이어서 일곱 개가 모두 1이었습니다. 이 바이트를 모두 0으로 바꾸면 선택된 모드가 0인 입력 1에서는 색 행렬과 조색 계산을 건너뛰었고, 모드 5인 입력 0에서는 그대로 실행했습니다. 건너뛴 뒤 하드웨어에 남는 값과, 실제 촬영에서 일곱 개가 모두 0이 되는 경우가 있는지는 확인하지 않았습니다.</p>
+<p><strong>실행 조건과 한계.</strong> 객체와 세 번째 인수를 0으로 채우고 상위 함수를 실행했습니다. 값을 대조한 실행은 588회입니다. 색 행렬과 조색이 아닌 다른 매개변수를 만드는 함수 11개는 카메라 상태가 필요해 즉시 반환시켰습니다. 선택보다 먼저 실행되는 네 함수는 그대로 실행했고 출력은 대조하지 않았습니다. 설정 블록의 채도와 색조는 4, +0x18은 2, +0x1C는 0으로 두었습니다. 실제 촬영에서 +0x18과 게인이 어떤 값인지, +0xE0이 0이 아닐 때 고르는 별도 표(<code>0x40483410</code>)는 다루지 않았습니다. 확인한 것은 매개변수입니다. 하드웨어 레지스터 기록과 픽셀, JPEG는 확인하지 않았고 K-3 II로 찍은 Cross Processing 사진과도 비교하지 않았습니다.</p>
+<p><a href="../tools/check_cross_color_path.py">원본 실행과 대조 코드</a> · <a href="cross-color-path.json">호출 위치, 프리셋과 예시 입력의 전체 값, 256건 해시</a> · <a href="../tests/test_cross_color_path.py">펌웨어 없이 확인하는 검사</a></p>
+<pre><code>python tools/check_cross_color_path.py decoded.bin --compare analysis/cross-color-path.json
+python -m unittest discover -s tests -p 'test_cross_color_path.py' -v</code></pre>
 </section>
 
 <section id="math">

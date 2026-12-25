@@ -35,7 +35,7 @@
 
 [RGBY 곡선이 같을 때 색 행렬도 같은가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-matrix-groups)를 공개 기록과 모델로 검토했습니다. 선택된 모드의 색 행렬 표를 쓴다고 가정하면, 같은 곡선을 갖는 설정 53쌍 가운데 33쌍은 두 색공간 모두에서 채도 조합과 무관하게 CC0가 다릅니다. 나머지 20쌍은 Reversal Film의 채도 고정 여부에 따라 달라집니다.
 
-[같은 RGBY에서 색조와 조색이 구별되는 조건](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-yc-groups)을 공개 모델로 비교했습니다. 색조와 조색을 각각 조절하는 7쌍은 81가지 조합 중 색조가 중립이고 조색이 꺼진 경우에만 YC와 YCOF가 모두 같습니다. 모드 6에서 두 행렬의 입력에 관한 다섯 가설을 구분할 최소 입력 네 개도 찾았습니다. 실제 전달값은 미확인입니다.
+[같은 RGBY에서 색조와 조색이 구별되는 조건](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-yc-groups)을 공개 모델로 비교했습니다. 색조와 조색을 각각 조절하는 7쌍은 81가지 조합 중 색조가 중립이고 조색이 꺼진 경우에만 YC와 YCOF가 모두 같습니다. 모드 6에서 두 행렬의 입력에 관한 다섯 가설을 구분할 최소 입력 네 개도 찾았습니다. 실제 전달값은 [원본 실행](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path)에서 확인했습니다.
 
 [모드 6에서 CC0와 YC를 따로 비교할 때의 한계](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-mode6)를 검증했습니다. 한 행렬이 한 필드에만 의존하고 여러 값이 같은 행렬을 만들 수 있다면, 17개 입력 중 117만 다른 경우는 두 필드로 똑같이 설명됩니다. 공개 모델에서 RGBY 묶음을 넘어 비교하면 13개 입력으로 전체 17개와 같은 구별력을 얻습니다.
 
@@ -43,15 +43,17 @@
 
 [세 행에 모두 제한값이 있을 때도 CC0를 구별할 수 있는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-limits)를 16비트 배율 전체에서 검증했습니다. 공개 모델의 배율 9~743에서는 표·채도 인덱스·색공간·배율을 모두 구별할 수 있습니다. 744와 745에서 같은 표의 출력이 겹치지만, 초기 표를 썼는지는 5~3,557에서 구별할 수 있습니다.
 
-[공통 배율과 색공간을 몰라도 두 가설을 가르는 입력 34와 158](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-pairs)을 찾았습니다. 공개 모델에서 두 입력의 RGBY는 같습니다. 두 입력이 같은 양수 배율과 색공간을 쓴다면 두 CC0를 함께 보고 초기 표를 유지했는지 선택된 모드의 표를 썼는지 구별할 수 있습니다. 실제 전달값은 미확인입니다.
+[공통 배율과 색공간을 몰라도 두 가설을 가르는 입력 34와 158](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-pairs)을 찾았습니다. 공개 모델에서 두 입력의 RGBY는 같습니다. 두 입력이 같은 양수 배율과 색공간을 쓴다면 두 CC0를 함께 보고 초기 표를 유지했는지 선택된 모드의 표를 썼는지 구별할 수 있습니다. 실제 전달값은 [원본 실행](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path)에서 확인했습니다.
 
 [두 입력의 배율 차이가 어느 정도까지 허용되는가](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-drift)도 검증했습니다. 각 가설에서 색공간을 유지하고 입력 34와 158의 양수 배율 차이가 2,585 이하면 구별됩니다. 2,586에서 첫 반례가 나옵니다. 입력별 배율을 두 가설에 똑같이 적용하면 8,988까지 구별됩니다. 공개 모델에서 얻은 경계입니다.
 
-[게인을 유지하고 배수 선택값을 바꾸는 경우](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-gain)도 비교했습니다. 입력 34와 158의 양수 배율과 가설별 공통 색공간을 가정하면, 두 입력의 배수 선택값을 알 때는 게인을 몰라도 구별됩니다. 게인만 알 때는 54,018~55,346에서 두 가설이 같은 CC0 쌍을 만들 수 있습니다. 실제 전달값은 미확인입니다.
+[게인을 유지하고 배수 선택값을 바꾸는 경우](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-gain)도 비교했습니다. 입력 34와 158의 양수 배율과 가설별 공통 색공간을 가정하면, 두 입력의 배수 선택값을 알 때는 게인을 몰라도 구별됩니다. 게인만 알 때는 54,018~55,346에서 두 가설이 같은 CC0 쌍을 만들 수 있습니다. 실제 전달값은 [원본 실행](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path)에서 확인했습니다.
 
 [같은 RGBY 묶음의 입력 12와 92를 더한 결과](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-quartet), 공개 모델에서 34·158의 중복 관측 123쌍 모두에 네 입력까지 겹치는 예가 있었습니다. 양수 배율과 가설별 공통 게인·색공간을 가정하면, 34·158·92의 CC0와 34·92의 배수 선택값을 함께 알 때는 두 가설 중 많아야 하나가 남습니다.
 
-[다른 RGBY 묶음까지 아홉 표를 모두 비교](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-all)했습니다. 공개 모델에서 가설별로 게인과 색공간을 유지해도, 양수 배율을 만드는 배수 선택값과 채도 인덱스를 입력마다 따로 허용하면 256개 입력 전체에서 두 가설의 CC0가 겹치는 반례가 있습니다. 모드별 표를 쓸 때 Reversal Film의 채도 인덱스가 중립으로 고정된다고 가정하면 입력 4·158만으로 구별됩니다. 실제 고정 여부는 미확인입니다.
+[다른 RGBY 묶음까지 아홉 표를 모두 비교](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-cc0-all)했습니다. 공개 모델에서 가설별로 게인과 색공간을 유지해도, 양수 배율을 만드는 배수 선택값과 채도 인덱스를 입력마다 따로 허용하면 256개 입력 전체에서 두 가설의 CC0가 겹치는 반례가 있습니다. 모드별 표를 쓸 때 Reversal Film의 채도 인덱스가 중립으로 고정된다고 가정하면 입력 4·158만으로 구별됩니다. [원본 실행](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path)에서는 고정되지 않았습니다.
+
+[선택 뒤 색 행렬과 조색에 실제로 전달되는 표와 인덱스](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path)를 원본 코드 실행으로 확인했습니다(결산 뒤인 12월 25일에 추가). 정지 화상 경로는 초기 표를 유지하지 않고 선택된 모드의 표를 씁니다. 무작위 입력 256개 중 211개가 `Desc[0]`이 아닌 표를 받았습니다. 채도와 색조 인덱스는 Reversal Film에서도 설정값 그대로였고, Bleach Bypass의 조색은 선택 함수가 쓰지 않는 다른 필드에서 읽습니다. 프리셋 1~3은 모두 Muted이고 채도 +4·0·+1과 조색 Cyan·Red·Yellow가 적용됩니다. 확인한 것은 매개변수이며 레지스터 기록과 픽셀, JPEG는 미확인입니다.
 
 [바디 AF 요청값에서 방향과 보정값을 구별할 조건](https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/af-input.html#request-ambiguity)을 공개 실행 기록 26건과 16비트 전수 모델로 검증했습니다. 방향 1·보정값 50과 방향 0·보정값 51은 다음 카운터가 무엇이든 같은 요청값을 만듭니다. 보정값을 고정하고 방향만 바꾸면 입력 65,536개 중 32,768개에서 요청값이 달라지지만, 구동 준비 호출 여부만 보면 준비 바이트가 0일 때와 1일 때 각각 2개 입력에서만 구별됩니다.
 
